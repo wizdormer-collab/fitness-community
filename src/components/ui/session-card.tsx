@@ -100,7 +100,7 @@ export function SessionCard({
           ~430px a full-width 16/10 photo card would take). At md+, where the
           grids kick in, the ratio restores the photo-on-top card. */}
       <Photo
-        name={photoForActivity(s.activity)}
+        name={s.photo ?? photoForActivity(s.activity)}
         alt=""
         ratio="md:aspect-[16/10]"
         className="w-[112px] shrink-0 self-stretch md:w-full"

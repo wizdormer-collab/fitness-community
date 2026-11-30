@@ -250,22 +250,32 @@ pill (volt on dark, not `Badge`) always agrees with what gets saved.
 ## 6. Photography
 
 `public/photos/` — Unsplash License, 109–255 KB, ≤1600px wide
-(`?w=1600&q=72&fm=jpg&fit=max`, then re-encoded to land inside that band).
+(`?w=1600&q=72–80&fm=jpg`, landing inside that band).
 
 | File | Used on |
 |---|---|
 | `hero-run.jpg` | Welcome hero (`aspect-[4/5]`), Home hero (`aspect-[16/9]`, `lg:aspect-auto`) |
-| `session.jpg` | Session detail hero (`aspect-[16/9]`), Home's today's-session photo (`lg:aspect-auto`) |
 | `checkin.jpg` | Check-in venue band (`aspect-[16/9]`) |
-| `community.jpg` | Community detail hero (`aspect-[16/9]`) |
 | `empty.jpg` | Offline screen (`aspect-[16/9]`) |
-| `group.jpg` | Home community section (`aspect-[16/9]`) |
+| `group.jpg` | Home community section (`aspect-[16/9]`); HIIT 45 — Ikeja (override) |
 | `gym.jpg` `running.jpg` `yoga.jpg` `swimming.jpg` `football.jpg` `cycling.jpg` | Activity cards in Sessions, Home's nearby grid and Discover (`aspect-[16/10]` sessions, `aspect-[16/9]` communities), via `photoForActivity()` |
+| `session.jpg` | Fallback for any activity with no dedicated frame |
+| `community.jpg` | Ikeja Beginners Fitness (override) |
+| `run-2.jpg` | Beginners 10K Build + Yaba Run Club (overrides) |
+| `run-3.jpg` | Victoria Island Women Who Run (override) |
+
+A session or community may carry an optional `photo` that overrides the
+activity default. Use it only when the stock frame would repeat beside a
+sibling in the same listing — within a section every card must be distinct;
+the same frame may reappear in a different section. Session and community
+detail heroes render `photo ?? photoForActivity(activity)` too, so a listing
+row and the page it opens always show the same photograph.
 
 Everything else stays typographic — icons, type and space carry the rest.
-Photos that sit beside their own text use `alt=""` (the label already says it);
-the two editorial heroes get a real description. Activities with no frame fall
-back to `session.jpg`, so new data cannot produce a broken box.
+Photos that sit beside their own text use `alt=""` (the label already says
+it); the fixed editorial shots — Home hero, community band, check-in band,
+onboarding hero, offline — keep a real description. Activities with no frame
+fall back to `session.jpg`, so new data cannot produce a broken box.
 
 Discover and Sessions photograph only what has an activity to photograph —
 sessions (and, on Discover, communities). Its gyms, coaches, events and

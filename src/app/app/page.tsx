@@ -6,7 +6,7 @@ import { Badge, Band, Card, SectionHeader } from "@/components/ui/card";
 import { Button, Chip } from "@/components/ui/controls";
 import { Ring, SpotMeter, StreakFlame } from "@/components/ui/metrics";
 import { Glyph } from "@/components/ui/glyph";
-import { Photo } from "@/components/ui/photo";
+import { Photo, photoForActivity } from "@/components/ui/photo";
 import { SessionCard } from "@/components/ui/session-card";
 import { usePrototype } from "@/lib/prototype-state";
 import { COMMUNITIES, NOTIFICATIONS, PROGRESS, SESSIONS, ME } from "@/lib/mock-data";
@@ -158,18 +158,19 @@ export default function Home() {
         />
         <Card className="flex flex-1 flex-col overflow-hidden lg:flex-row">
           <Photo
-            name="session"
-            alt="A barbell being lifted from the gym floor"
+            name={todaySession.photo ?? photoForActivity(todaySession.activity)}
+            alt=""
             ratio="aspect-[16/9] lg:aspect-auto"
             className="w-full shrink-0 lg:w-[240px] lg:self-stretch"
             sizes="(max-width: 1024px) 600px, 240px"
           />
 
-          {/* justify-between has nothing to distribute at natural height (the
-              phone stack), but the desktop row stretches to the taller
-              community card, and without it the feature card would end in a
-              dead white quarter. */}
-          <div className="flex min-w-0 flex-1 flex-col justify-between p-5">
+          {/* Centered, not justified: the desktop row stretches to the taller
+              community card, and four small blocks spread across that height
+              read as a hollow middle column. Packing them mid-card leaves two
+              equal shoulders of air, which looks deliberate; on the phone
+              stack there is no free space, so this is a no-op there. */}
+          <div className="flex min-w-0 flex-1 flex-col justify-center p-5">
             <div className="flex items-center justify-between gap-2">
               <p className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-500">
                 <Glyph name={todaySession.activity} size={13} strokeWidth={2} />

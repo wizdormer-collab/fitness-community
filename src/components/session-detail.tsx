@@ -5,7 +5,7 @@ import { Badge, Card, SectionHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/controls";
 import { ScreenHeader } from "@/components/ui/header";
 import { SpotMeter } from "@/components/ui/metrics";
-import { Photo } from "@/components/ui/photo";
+import { Photo, photoForActivity } from "@/components/ui/photo";
 import { usePrototype } from "@/lib/prototype-state";
 import { COMMUNITIES } from "@/lib/mock-data";
 import { sessionById, userById, visibleSpots } from "@/lib/selectors";
@@ -92,8 +92,8 @@ export function SessionDetail({ id }: { id: string }) {
 
       <div className="relative animate-fade-up overflow-hidden rounded-2xl">
         <Photo
-          name="session"
-          alt="People training together in a gym"
+          name={s.photo ?? photoForActivity(s.activity)}
+          alt=""
           ratio="aspect-[16/9] lg:aspect-[21/9]"
           sizes="(max-width: 440px) 100vw, 896px"
           priority

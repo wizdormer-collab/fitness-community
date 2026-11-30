@@ -148,7 +148,7 @@ function FeaturedCard({
         </div>
 
         <Photo
-          name={photoForActivity(s.activity)}
+          name={s.photo ?? photoForActivity(s.activity)}
           alt=""
           ratio="aspect-[16/9] lg:aspect-auto"
           className="w-full lg:col-start-2 lg:row-start-1"
@@ -175,7 +175,7 @@ function CommunityCard({ result }: { result: CommunityResult }) {
     <Link href={`/app/community/${c.id}`} className="block h-full">
       <Frame>
         <Photo
-          name={photoForActivity(c.activity)}
+          name={c.photo ?? photoForActivity(c.activity)}
           alt=""
           ratio="aspect-[16/9]"
           className="w-full"

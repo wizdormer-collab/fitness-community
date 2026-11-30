@@ -311,7 +311,14 @@ export default function Progress() {
                           {w.isPR && <Badge tone="volt">PR</Badge>}
                         </span>
                         <span className="num block truncate text-[11px] text-ink-500">
-                          {w.dayLabel} · {w.date} · {duration(w.durationMin)}
+                          {/* One date token, not three: dayLabel is only
+                              clearer than the date for Today/Yesterday, the
+                              weekday is already inside w.date, and duration
+                              lives in w.summary for every workout kind —
+                              the old triple line always clipped here. */}
+                          {w.dayLabel === "Today" || w.dayLabel === "Yesterday"
+                            ? w.dayLabel
+                            : w.date}
                         </span>
                       </span>
                     </span>

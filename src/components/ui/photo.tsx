@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import type { PhotoName } from "@/lib/types";
 
 /**
  * Curated photography for the surfaces where a picture earns its place:
@@ -15,21 +16,12 @@ import { cn } from "@/lib/cn";
  * (<=1600px wide, ~110-255 KB each).
  * If a file is ever missing, the frame falls back to a volt→ink gradient so
  * the layout never collapses to an empty box.
+ *
+ * The name union lives in lib/types (the mock data records per-item `photo`
+ * overrides without importing this client component); re-exported here so
+ * call sites keep one import.
  */
-
-export type PhotoName =
-  | "hero-run"
-  | "session"
-  | "checkin"
-  | "community"
-  | "empty"
-  | "group"
-  | "gym"
-  | "running"
-  | "yoga"
-  | "swimming"
-  | "football"
-  | "cycling";
+export type { PhotoName } from "@/lib/types";
 
 /**
  * Activity → photography for browse cards (Home's nearby grid, Discover's

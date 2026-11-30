@@ -123,6 +123,28 @@ export interface User {
   handle: string;
 }
 
+// ---------- Photography ----------
+// Asset names in public/photos. The union lives here rather than in the Photo
+// component because the mock data records per-item overrides, and the data
+// layer must not import a client component — photo.tsx re-exports it for
+// call sites. Override a listing's stock frame with `photo` when the
+// activity default would repeat alongside a sibling in the same section.
+export type PhotoName =
+  | "hero-run"
+  | "session"
+  | "checkin"
+  | "community"
+  | "empty"
+  | "group"
+  | "gym"
+  | "running"
+  | "yoga"
+  | "swimming"
+  | "football"
+  | "cycling"
+  | "run-2"
+  | "run-3";
+
 // PRD §9 — the core differentiator
 export interface Community {
   id: string;
@@ -130,6 +152,8 @@ export interface Community {
   emoji: string;
   area: LagosAreaId;
   activity: ActivityId;
+  /** Overrides photoForActivity(activity) when the stock frame would repeat. */
+  photo?: PhotoName;
   goal: FitnessGoalId;
   level: FitnessLevelId;
   cadence: string;
@@ -150,6 +174,8 @@ export interface Session {
   id: string;
   title: string;
   activity: ActivityId;
+  /** Overrides photoForActivity(activity) when the stock frame would repeat. */
+  photo?: PhotoName;
   dayLabel: string;
   date: string;
   time: string;

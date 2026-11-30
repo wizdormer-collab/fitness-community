@@ -6,7 +6,7 @@ import { Badge, Card, List, ListRow, SectionHeader } from "@/components/ui/card"
 import { Button, Chip } from "@/components/ui/controls";
 import { ScreenHeader } from "@/components/ui/header";
 import { SpotMeter } from "@/components/ui/metrics";
-import { Photo } from "@/components/ui/photo";
+import { Photo, photoForActivity } from "@/components/ui/photo";
 import { EmptyState } from "@/components/ui/state";
 import { PostCard } from "@/components/post-card";
 import { Glyph } from "@/components/ui/glyph";
@@ -43,8 +43,8 @@ export function CommunityDetail({ id }: { id: string }) {
       <div className="mb-5 animate-fade-up">
         <div className="relative overflow-hidden rounded-2xl">
           <Photo
-            name="community"
-            alt="A group stretching together after training"
+            name={c.photo ?? photoForActivity(c.activity)}
+            alt=""
             ratio="aspect-[16/9]"
             sizes="(max-width: 440px) 100vw, 440px"
             priority
