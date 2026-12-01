@@ -118,6 +118,7 @@ export default function Progress() {
         <SectionHeader
           label="This week"
           hint={`Committed to ${target} sessions`}
+          action={{ label: "Weekly plan", href: "/app/plans" }}
         />
         {/* Goal and streak read as one compact component — the ring is the
             progress indicator (the old bar underneath restated the same 3/4),

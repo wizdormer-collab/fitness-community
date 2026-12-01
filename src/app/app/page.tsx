@@ -9,7 +9,7 @@ import { Glyph } from "@/components/ui/glyph";
 import { Photo, photoForActivity } from "@/components/ui/photo";
 import { SessionCard } from "@/components/ui/session-card";
 import { usePrototype } from "@/lib/prototype-state";
-import { COMMUNITIES, NOTIFICATIONS, PROGRESS, SESSIONS, ME } from "@/lib/mock-data";
+import { COMMUNITIES, NOTIFICATIONS, PROGRESS, ME } from "@/lib/mock-data";
 import { userById, visibleSpots } from "@/lib/selectors";
 import { activityLabel, areaLabel, greeting, attending } from "@/lib/format";
 
@@ -28,15 +28,23 @@ import { activityLabel, areaLabel, greeting, attending } from "@/lib/format";
  * enable it (you have to be in the session first).
  */
 export default function Home() {
-  const { profile, state, isSessionJoined, isCommunityJoined, isNotificationRead } =
-    usePrototype();
+  const {
+    profile,
+    state,
+    sessions,
+    isSessionJoined,
+    isCommunityJoined,
+    isNotificationRead,
+  } = usePrototype();
 
   const unread = NOTIFICATIONS.filter((n) => !n.read && !isNotificationRead(n.id)).length;
   const name = profile.name || ME.name;
 
+  // `sessions` is the store's merged board (hosted first, then seed), so a
+  // session created in the host flow can surface here without a second source.
   const todaySession =
-    SESSIONS.find((s) => s.dayLabel === "Today" && s.status === "upcoming") ??
-    SESSIONS[0]!;
+    sessions.find((s) => s.dayLabel === "Today" && s.status === "upcoming") ??
+    sessions[0]!;
   const community =
     COMMUNITIES.find((c) => isCommunityJoined(c.id) && c.todayTraining > 0) ??
     COMMUNITIES[0]!;
@@ -50,9 +58,9 @@ export default function Home() {
 
   // Upcoming sessions other than the one featured above — real rows from the
   // same source the Sessions screen reads, capped at what fits the grid.
-  const nearby = SESSIONS.filter(
-    (s) => s.status === "upcoming" && s.id !== todaySession.id,
-  ).slice(0, 4);
+  const nearby = sessions
+    .filter((s) => s.status === "upcoming" && s.id !== todaySession.id)
+    .slice(0, 4);
 
   const avatars = (ids: string[], size: "xs" | "sm" = "xs") => (
     <AvatarStack
@@ -130,12 +138,20 @@ export default function Home() {
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-ink-700 pt-3">
               <StreakFlame days={state.streak} size="sm" />
-              <Link
-                href="/app/progress"
-                className="text-[13px] font-semibold text-volt-700 transition hover:text-volt-800"
-              >
-                View progress
-              </Link>
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <Link
+                  href="/app/progress"
+                  className="text-[13px] font-semibold text-volt-700 transition hover:text-volt-800"
+                >
+                  View progress
+                </Link>
+                <Link
+                  href="/app/plans"
+                  className="text-[13px] font-semibold text-volt-700 transition hover:text-volt-800"
+                >
+                  Weekly plan
+                </Link>
+              </span>
             </div>
           </div>
         </div>

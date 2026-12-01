@@ -14,20 +14,21 @@ import { Glyph } from "@/components/ui/glyph";
 type Filter = "upcoming" | "joined" | "free";
 
 export default function Sessions() {
-  const { isSessionJoined } = usePrototype();
+  const { isSessionJoined, state } = usePrototype();
   const [filter, setFilter] = useState<Filter>("upcoming");
 
   // `upcoming()` — not the raw collection — so a completed session can never
-  // surface under a tab that promises one you can still join.
+  // surface under a tab that promises one you can still join. Hosted sessions
+  // ride along as `extra`, newest first.
   const list = useMemo(() => {
-    const withState = upcoming().map((s) => ({
+    const withState = upcoming(undefined, state.extraSessions).map((s) => ({
       ...s,
       nowJoined: isSessionJoined(s.id),
     }));
     if (filter === "joined") return withState.filter((s) => s.nowJoined);
     if (filter === "free") return withState.filter((s) => s.cost === 0);
     return withState;
-  }, [filter, isSessionJoined]);
+  }, [filter, isSessionJoined, state.extraSessions]);
 
   const filters: { id: Filter; label: string }[] = [
     { id: "upcoming", label: "Upcoming" },
@@ -41,11 +42,29 @@ export default function Sessions() {
         title="Sessions"
         subtitle="Create or join a workout. Check in when you arrive."
         right={
-          <Link href="/app/checkin" aria-label="Check in">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-volt-400 text-onvolt">
-              <Glyph name="qr" size={20} strokeWidth={1.9} />
-            </span>
-          </Link>
+          <div className="flex items-center gap-2">
+            {/* Host flow (Phase 1) — square to sit beside the check-in tool. */}
+            <Link
+              href="/app/sessions/new"
+              aria-label="Host a session"
+              title="Host a session"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-ink-600 bg-ink-800 text-ink-100 transition hover:border-volt-400 hover:text-volt-700"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path
+                  d="M12 5v14M5 12h14"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </Link>
+            <Link href="/app/checkin" aria-label="Check in">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-volt-400 text-onvolt">
+                <Glyph name="qr" size={20} strokeWidth={1.9} />
+              </span>
+            </Link>
+          </div>
         }
       />
 

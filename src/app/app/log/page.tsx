@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, SegmentedControl, Tag, Toggle } from "@/components/ui/controls";
+import { Button, Chip, SegmentedControl, Tag, Toggle } from "@/components/ui/controls";
 import { List, ListRow, SectionHeader } from "@/components/ui/card";
 import { ScreenHeader } from "@/components/ui/header";
 import { usePrototype } from "@/lib/prototype-state";
@@ -13,7 +13,7 @@ import {
   type RecordEvent,
 } from "@/lib/selectors";
 import { activityOf, pace } from "@/lib/format";
-import { ACTIVITIES, type ActivityId } from "@/lib/types";
+import { ACTIVITIES, WEARABLES, type ActivityId } from "@/lib/types";
 import { Glyph } from "@/components/ui/glyph";
 
 type Mode = "strength" | "run" | "other";
@@ -160,6 +160,13 @@ export default function LogWorkout() {
     );
   };
 
+  // Wearable status (Phase 1): connections are saved, nothing is read — the
+  // subtitle and the chip below both say so, and both link to the screen
+  // where the connection is managed.
+  const connectedWearables = state.connectedWearables
+    .map((id) => WEARABLES.find((w) => w.id === id)?.label)
+    .filter(Boolean) as string[];
+
   if (saved) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center text-center animate-pop">
@@ -198,7 +205,11 @@ export default function LogWorkout() {
       <div className="lg:col-span-2">
         <ScreenHeader
           title="Log workout"
-          subtitle="Manual entry in v1 — wearable integrations come after product-market validation."
+          subtitle={
+            connectedWearables.length > 0
+              ? `Manual entry in v1 — ${connectedWearables.join(", ")} ${connectedWearables.length === 1 ? "is" : "are"} connected, but no data is read from ${connectedWearables.length === 1 ? "it" : "them"} yet.`
+              : "Manual entry in v1 — pair a wearable below; nothing is read from it yet."
+          }
           backHref="/app"
           backLabel="Home"
         />
@@ -429,7 +440,11 @@ export default function LogWorkout() {
         )}
 
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <Tag>Wearables connect after product-market validation</Tag>
+          <Chip size="sm" href="/app/wearables">
+            {connectedWearables.length > 0
+              ? `${connectedWearables.length} ${connectedWearables.length === 1 ? "wearable" : "wearables"} connected`
+              : "Connect a wearable"}
+          </Chip>
           <Tag>Export data</Tag>
         </div>
       </div>

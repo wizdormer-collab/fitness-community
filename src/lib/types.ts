@@ -80,6 +80,17 @@ export const TIME_SLOTS = [
 ] as const;
 export type TimeSlotId = (typeof TIME_SLOTS)[number]["id"];
 
+// PRD §15 — Phase 1 ships the connection UI only: pairing saves a
+// preference on the device, and no platform API is called, so nothing is
+// imported. `icon` keys the Glyph set (house style: no emoji on screen).
+export const WEARABLES = [
+  { id: "apple-watch", label: "Apple Watch", note: "workout detection on watchOS", icon: "clock" },
+  { id: "garmin", label: "Garmin", note: "GPS multisport watches", icon: "running" },
+  { id: "fitbit", label: "Fitbit", note: "activity bands", icon: "target" },
+  { id: "strava", label: "Strava", note: "runs and rides from the app", icon: "share" },
+] as const;
+export type WearableId = (typeof WEARABLES)[number]["id"];
+
 // PRD §11 — Discover categories
 export const DISCOVER_CATEGORIES = [
   { id: "all", label: "All", emoji: "✨" },
@@ -207,14 +218,6 @@ export interface DiscoverItem {
   verified?: boolean;
   badge?: string;
   href?: string;
-  // Trainers resolve to a sheet, not a route (PRD §21 = Phase 2)
-  sheet?: {
-    profession: string;
-    speciality: string;
-    fromPrice: string;
-    availability: string;
-    reviewCount: number;
-  };
 }
 
 // PRD §19 — fitness-focused social feed
@@ -303,7 +306,8 @@ export interface Challenge {
   }[];
 }
 
-// PRD §11 — Trainers (discovery surface only; §21 profiles = Phase 2)
+// PRD §11 — Trainers. Full profiles ship at /app/trainers/[id] (Phase 1);
+// bookings and payments (§32) remain Phase 2.
 export interface Trainer {
   id: string;
   name: string;

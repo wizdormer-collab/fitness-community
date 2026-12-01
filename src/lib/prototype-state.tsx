@@ -1,14 +1,16 @@
 "use client";
 
 import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
-import { CURRENT_USER_ID, ME, NOTIFICATIONS, PROGRESS } from "@/lib/mock-data";
+import { CURRENT_USER_ID, ME, NOTIFICATIONS, PROGRESS, SESSIONS } from "@/lib/mock-data";
 import type {
   ActivityId,
   FitnessGoalId,
   FitnessLevelId,
   LagosAreaId,
+  Session,
   TimeSlotId,
   WeekdayId,
+  WearableId,
   Workout,
 } from "@/lib/types";
 
@@ -52,6 +54,10 @@ interface PersistedState {
   joinedSessions: string[];
   checkedIn: string[];
   extraWorkouts: Workout[];
+  /** Sessions the user hosts (Phase 1). Newest first; the host is joined. */
+  extraSessions: Session[];
+  /** Wearable connections (Phase 1). Saved preference only — no data is read. */
+  connectedWearables: WearableId[];
   likedPosts: string[];
   readNotifications: string[];
   weeklyCompleted: number;
@@ -70,6 +76,8 @@ const INITIAL: PersistedState = {
   joinedSessions: ["bench-squat-night", "sat-5km"],
   checkedIn: [],
   extraWorkouts: [],
+  extraSessions: [],
+  connectedWearables: [],
   likedPosts: ["p-1", "p-4"],
   readNotifications: ["n-4", "n-5", "n-6", "n-7", "n-8"],
   weeklyCompleted: PROGRESS.weeklyCompleted,
@@ -244,6 +252,50 @@ function addWorkout(w: Omit<Workout, "id" | "userId">) {
   });
 }
 
+/**
+ * What the host form submits — the id, the host's own attendance and the
+ * capacity counters are derived here so no caller can create a session the
+ * rest of the app cannot render (the host is always attendee #1 and joined).
+ */
+export type HostedSessionDraft = Omit<
+  Session,
+  "id" | "organizerName" | "attendeeIds" | "spotsTaken" | "status" | "joined" | "checkedIn"
+>;
+
+function addSession(draft: HostedSessionDraft): string {
+  const id = `host-${Date.now().toString(36)}`;
+  const session: Session = {
+    ...draft,
+    id,
+    organizerName: current.draft.name || ME.name,
+    attendeeIds: [CURRENT_USER_ID],
+    spotsTaken: 1,
+    status: "upcoming",
+    joined: true,
+    checkedIn: false,
+  };
+  commit((s) => ({
+    ...s,
+    extraSessions: [session, ...s.extraSessions],
+    joinedSessions: s.joinedSessions.includes(id)
+      ? s.joinedSessions
+      : [...s.joinedSessions, id],
+  }));
+  return id;
+}
+
+/** Pair/unpair a wearable. A saved preference only — nothing is imported. */
+function toggleWearable(id: WearableId): boolean {
+  const on = current.connectedWearables.includes(id);
+  commit((s) => ({
+    ...s,
+    connectedWearables: on
+      ? s.connectedWearables.filter((w) => w !== id)
+      : [...s.connectedWearables, id],
+  }));
+  return !on;
+}
+
 // ------------------------------------------------------------
 // Context
 // ------------------------------------------------------------
@@ -251,6 +303,8 @@ function addWorkout(w: Omit<Workout, "id" | "userId">) {
 interface PrototypeStore {
   state: PersistedState;
   profile: DraftProfile;
+  /** Every session the app can show: hosted ones first, then the seed board. */
+  sessions: Session[];
   setDraft: (patch: Partial<DraftProfile>) => void;
   completeOnboarding: () => void;
   reset: () => void;
@@ -265,6 +319,9 @@ interface PrototypeStore {
   isNotificationRead: (id: string) => boolean;
   markAllNotificationsRead: () => void;
   addWorkout: (w: Omit<Workout, "id" | "userId">) => void;
+  addSession: (draft: HostedSessionDraft) => string;
+  toggleWearable: (id: WearableId) => boolean;
+  isWearableConnected: (id: WearableId) => boolean;
   setSessionReminders: (on: boolean) => void;
 }
 
@@ -277,6 +334,10 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     () => ({
       state,
       profile: { ...DEFAULT_PROFILE, ...state.draft },
+      // Hosted sessions lead so a session you just created is the first thing
+      // every list (Sessions, Discover, Home, plan) shows. A fresh profile has
+      // none, so the seed board keeps its exact original order.
+      sessions: [...state.extraSessions, ...SESSIONS],
       setDraft,
       completeOnboarding,
       reset,
@@ -293,6 +354,9 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         INITIAL.readNotifications.includes(id),
       markAllNotificationsRead,
       addWorkout,
+      addSession,
+      toggleWearable,
+      isWearableConnected: (id) => state.connectedWearables.includes(id),
       setSessionReminders,
     }),
     [state],

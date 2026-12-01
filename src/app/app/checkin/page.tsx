@@ -9,7 +9,6 @@ import { StreakFlame } from "@/components/ui/metrics";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/cn";
 import { usePrototype } from "@/lib/prototype-state";
-import { SESSIONS } from "@/lib/mock-data";
 import { CHECKIN_VENUES } from "@/lib/venues";
 import { activityOf, areaLabel } from "@/lib/format";
 import { Glyph, GlyphTile } from "@/components/ui/glyph";
@@ -19,7 +18,7 @@ type Phase = "idle" | "scanning" | "done";
 const noopSubscribe = () => () => {};
 
 export default function CheckIn() {
-  const { isSessionJoined, isCheckedIn, checkIn, state } = usePrototype();
+  const { isSessionJoined, isCheckedIn, checkIn, state, sessions } = usePrototype();
   const [phase, setPhase] = useState<Phase>("idle");
   const [manual, setManual] = useState("");
 
@@ -30,14 +29,16 @@ export default function CheckIn() {
     () => "",
   );
 
+  // `sessions` is the store's merged board, so ?s=host-… resolves to a
+  // session created in the host flow as well as the seed ones.
   const session = useMemo(() => {
     const qs = new URLSearchParams(search).get("s");
     return (
-      (qs ? SESSIONS.find((s) => s.id === qs) : undefined) ??
-      SESSIONS.find((s) => isSessionJoined(s.id)) ??
-      SESSIONS[0]
+      (qs ? sessions.find((s) => s.id === qs) : undefined) ??
+      sessions.find((s) => isSessionJoined(s.id)) ??
+      sessions[0]
     );
-  }, [search, isSessionJoined]);
+  }, [search, isSessionJoined, sessions]);
 
   const venue = CHECKIN_VENUES.find((v) => v.name === session?.location);
   const alreadyCheckedIn = session ? isCheckedIn(session.id) : false;

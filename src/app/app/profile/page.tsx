@@ -12,12 +12,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { usePrototype, STORAGE_KEY } from "@/lib/prototype-state";
-import { COMMUNITIES, ME, SESSIONS } from "@/lib/mock-data";
+import { COMMUNITIES, ME } from "@/lib/mock-data";
 import {
   ACTIVITIES,
   FITNESS_GOALS,
   FITNESS_LEVELS,
   TIME_SLOTS,
+  WEARABLES,
   WEEKDAYS,
 } from "@/lib/types";
 import { areaLabel, grouped } from "@/lib/format";
@@ -45,6 +46,7 @@ export default function Profile() {
   const {
     profile,
     state,
+    sessions,
     reset,
     setDraft,
     setSessionReminders,
@@ -62,7 +64,14 @@ export default function Profile() {
   const slots = labelOf(TIME_SLOTS, profile.preferredSlots);
   const level = FITNESS_LEVELS.find((l) => l.id === profile.fitnessLevel);
   const joined = COMMUNITIES.filter((c) => isCommunityJoined(c.id));
-  const joinedSessions = SESSIONS.filter((s) => isSessionJoined(s.id));
+  // The store's merged board, so a session you hosted shows under Upcoming.
+  const joinedSessions = sessions.filter((s) => isSessionJoined(s.id));
+
+  // Wearable status for Settings — labels from the same vocabulary the
+  // Wearables screen renders, so the two can never disagree.
+  const connectedLabels = state.connectedWearables
+    .map((id) => WEARABLES.find((w) => w.id === id)?.label)
+    .filter(Boolean) as string[];
 
   function openEditor() {
     // Seed from the store every time so a cancelled edit never leaves
@@ -365,6 +374,18 @@ export default function Profile() {
               <ListRow href="/app/notifications" chevron>
                 <span className="block text-sm font-medium text-ink-100">
                   Notification history
+                </span>
+              </ListRow>
+              <ListRow href="/app/wearables" chevron>
+                <span className="flex items-center justify-between gap-3">
+                  <span className="block text-sm font-medium text-ink-100">
+                    Wearables
+                  </span>
+                  <span className="shrink-0 text-xs text-ink-500">
+                    {connectedLabels.length > 0
+                      ? connectedLabels.join(", ")
+                      : "Not connected"}
+                  </span>
                 </span>
               </ListRow>
             </List>

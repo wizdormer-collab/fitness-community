@@ -231,7 +231,11 @@ Sheet backdrop and the scanning toast use `scrim`, not `ink-*`, because
 | Log | 0 (two `List` groups) |
 | Community feed | 1 (pinned community) |
 | Community detail | 1 (next session) + photo hero + feed posts |
-| Discover | featured session panel (navy surface, not a `Card`) + browse grid of result cards (see §3 exception) + one `List` group inside the trainer sheet |
+| Discover | featured session panel (navy surface, not a `Card`) + browse grid of result cards (see §3 exception) + trainer cards link to their profile route |
+| Trainer profile | 0 (navy identity band, `StatTile` strip, two `List` groups, Phase 2 callout) |
+| Host a session | 1 (live preview card in the right rail) |
+| Weekly plan | 0 (commitment band + two `List` groups) |
+| Wearables | 0 (two `List` groups + no-API callout) |
 | Boards | 1 (expandable challenge) |
 | Notifications | 0 (two `List` groups) |
 | Profile | 0 (bands + lists) |
@@ -281,6 +285,8 @@ Discover and Sessions photograph only what has an activity to photograph —
 sessions (and, on Discover, communities). Its gyms, coaches, events and
 challenges stay glyph-led, because the data holds no image for them — borrowing
 a sport photo for a venue would be inventing content, which the brief rules out.
+The same rule carries to `/app/trainers/[id]`: a trainer profile is identity,
+type and glyph, never a portrait the data does not actually have.
 
 Lagos is a football city: `football.jpg` is association football on a local
 pitch, not a branded stadium shot.

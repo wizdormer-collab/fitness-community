@@ -31,8 +31,10 @@ export function communityById(id: string): Community | undefined {
   return COMMUNITIES.find((c) => c.id === id);
 }
 
-export function sessionById(id: string): Session | undefined {
-  return SESSIONS.find((s) => s.id === id);
+export function sessionById(id: string, extra: Session[] = []): Session | undefined {
+  // Hosted sessions are searched first: their ids are unique, but this keeps
+  // the lookup honest for a caller that only passes the store's list.
+  return extra.find((s) => s.id === id) ?? SESSIONS.find((s) => s.id === id);
 }
 
 export function challengeById(id: string): Challenge | undefined {
@@ -82,8 +84,8 @@ export type DiscoverResult =
       category: DiscoverCategory;
       search: string;
       item: DiscoverItem;
-      /** Set only on rows derived from TRAINERS, so the sheet can render an
-       *  avatar and rating straight off the row instead of a second lookup. */
+      /** Set only on rows derived from TRAINERS, so the card can link to the
+       *  profile route without a second lookup. */
       trainer?: Trainer;
     }
   | {
@@ -119,21 +121,28 @@ const categoryLabel = (id: string) =>
  * Nothing here is duplicated into another collection. Trainers stay in
  * TRAINERS, communities stay in COMMUNITIES: mapping at read time is what keeps
  * one home for every name, member count and rating. (Before this, the Trainers
- * category shipped with zero rows, which made the filter and the trainer sheet
- * both dead ends.)
+ * category shipped with zero rows, which made the filter and the trainer
+ * cards both dead ends.)
+ *
+ * `extraSessions` is the store's hosted sessions (Phase 1) — passed in by the
+ * page so this module stays free of client state.
  */
-export function buildDiscoverResults(): DiscoverResult[] {
+export function buildDiscoverResults(extraSessions: Session[] = []): DiscoverResult[] {
   const results: DiscoverResult[] = [];
+  /** Communities already emitted from a DISCOVER_ITEMS row (see below). */
+  const covered = new Set<string>();
 
   for (const item of DISCOVER_ITEMS) {
-    // The three seeded communities resolve to their full record so the card can
-    // show a member count and tagline instead of a pre-stringified meta line.
+    // Communities with a seeded item row resolve to their full record so the
+    // card can show a member count and tagline instead of a pre-stringified
+    // meta line. The ones without a row are added after this loop.
     const community =
       item.category === "communities"
         ? COMMUNITIES.find((c) => c.name === item.title)
         : undefined;
 
     if (community) {
+      covered.add(community.id);
       results.push({
         kind: "community",
         id: item.id,
@@ -165,13 +174,49 @@ export function buildDiscoverResults(): DiscoverResult[] {
         item.badge,
         areaLabel(item.area),
         categoryLabel(item.category),
-        item.sheet?.profession,
-        item.sheet?.speciality,
       ),
     });
   }
 
-  for (const session of upcoming()) {
+  // Communities are derived from COMMUNITIES at read time — the same rule
+  // trainers already follow. DISCOVER_ITEMS only carries three community
+  // rows, so gating on it hid the other five groups from this screen while
+  // /app/community listed all eight.
+  for (const community of COMMUNITIES) {
+    if (covered.has(community.id)) continue;
+    results.push({
+      kind: "community",
+      id: `community-${community.id}`,
+      category: "communities",
+      community,
+      item: {
+        id: community.id,
+        category: "communities",
+        title: community.name,
+        emoji:
+          DISCOVER_CATEGORIES.find((c) => c.id === "communities")?.emoji ?? "",
+        area: community.area,
+        // No address to measure from, so distance stays 0 — CommunityCard
+        // never renders a distance, so nothing can show "0 km away".
+        distanceKm: 0,
+        meta: `${community.members} members · ${community.cadence}`,
+        badge: community.badge,
+        href: `/app/community/${community.id}`,
+      },
+      search: words(
+        community.name,
+        community.tagline,
+        community.description,
+        community.cadence,
+        activityLabel(community.activity),
+        areaLabel(community.area),
+        community.badge,
+        categoryLabel("communities"),
+      ),
+    });
+  }
+
+  for (const session of upcoming(undefined, extraSessions)) {
     const category = SESSION_CATEGORY[session.activity];
     results.push({
       kind: "session",
@@ -219,13 +264,8 @@ export function buildDiscoverResults(): DiscoverResult[] {
         meta: `${trainer.profession} · ${trainer.speciality}`,
         rating: trainer.rating,
         verified: trainer.verified,
-        sheet: {
-          profession: trainer.profession,
-          speciality: trainer.speciality,
-          fromPrice: trainer.fromPrice,
-          availability: trainer.availability,
-          reviewCount: trainer.reviewCount,
-        },
+        // Phase 1: trainers resolve to their full profile route, not a sheet.
+        href: `/app/trainers/${trainer.id}`,
       },
       trainer,
     });
@@ -387,7 +427,9 @@ export function visibleSpots(session: Session, joined: boolean): number {
   return Math.max(0, Math.min(session.maxSpots, session.spotsTaken + (joined ? 1 : -1)));
 }
 
-export function upcoming(limit?: number): Session[] {
-  const list = SESSIONS.filter((s) => s.status === "upcoming");
+export function upcoming(limit?: number, extra: Session[] = []): Session[] {
+  // Hosted sessions lead (matching the store's `sessions` order), then the
+  // seed board — a fresh profile passes no extra and gets the seed verbatim.
+  const list = [...extra, ...SESSIONS].filter((s) => s.status === "upcoming");
   return limit ? list.slice(0, limit) : list;
 }

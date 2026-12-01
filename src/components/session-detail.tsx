@@ -6,24 +6,48 @@ import { Button } from "@/components/ui/controls";
 import { ScreenHeader } from "@/components/ui/header";
 import { SpotMeter } from "@/components/ui/metrics";
 import { Photo, photoForActivity } from "@/components/ui/photo";
+import { EmptyState } from "@/components/ui/state";
 import { usePrototype } from "@/lib/prototype-state";
 import { COMMUNITIES } from "@/lib/mock-data";
-import { sessionById, userById, visibleSpots } from "@/lib/selectors";
+import { userById, visibleSpots } from "@/lib/selectors";
 import { activityLabel, areaLabel, levelLabel, plural } from "@/lib/format";
 import { Glyph } from "@/components/ui/glyph";
 import { useState } from "react";
 
 export function SessionDetail({ id }: { id: string }) {
-  const { isSessionJoined, toggleSession, isCheckedIn, state } = usePrototype();
+  const { isSessionJoined, toggleSession, isCheckedIn, state, sessions } =
+    usePrototype();
   const [message, setMessage] = useState("");
   const [inviteLabel, setInviteLabel] = useState("Invite friends");
-  const [messages, setMessages] = useState([
-    { id: "m1", from: "Ngozi Eze", text: "Rack 3 is reserved for us.", ago: "20m" },
-    { id: "m2", from: "Tobi Alabi", text: "Bringing chalk, someone bring a belt.", ago: "12m" },
-  ]);
+  // Hosted sessions start with an empty room — the seed conversation is
+  // about the seed session, so showing it on a session someone just created
+  // would put words in attendees' mouths.
+  const hosted = id.startsWith("host-");
+  const [messages, setMessages] = useState(
+    hosted
+      ? []
+      : [
+          { id: "m1", from: "Ngozi Eze", text: "Rack 3 is reserved for us.", ago: "20m" },
+          { id: "m2", from: "Tobi Alabi", text: "Bringing chalk, someone bring a belt.", ago: "12m" },
+        ],
+  );
 
-  const s = sessionById(id);
-  if (!s) return null;
+  // Read from the store (hosted + seed) rather than the seed array alone, so
+  // a session created in the host flow resolves here after hydration.
+  const s = sessions.find((x) => x.id === id);
+  if (!s) {
+    return (
+      <div className="lg:max-w-4xl">
+        <ScreenHeader title="" backHref="/app/sessions" backLabel="Sessions" />
+        <EmptyState
+          icon="search"
+          title="Session not found"
+          body="This session isn't on the schedule — it may have been reset with the prototype data."
+          action={<Button href="/app/sessions">Back to sessions</Button>}
+        />
+      </div>
+    );
+  }
 
   const joined = isSessionJoined(s.id);
   const spots = visibleSpots(s, joined);
@@ -250,8 +274,16 @@ export function SessionDetail({ id }: { id: string }) {
 
           {/* Session chat (PRD §12) */}
           <section className="mt-7">
-            <SectionHeader label="Session chat" hint="Participants only" />
+            <SectionHeader
+              label="Session chat"
+              hint={hosted ? "You're the organiser" : "Participants only"}
+            />
             <Card className="p-4">
+              {messages.length === 0 && (
+                <p className="pb-1 text-[13px] leading-relaxed text-ink-500">
+                  No messages yet — say hello and set the tone for the group.
+                </p>
+              )}
               <ul className="space-y-3">
                 {messages.map((m) => {
                   const mine = m.from === "You";

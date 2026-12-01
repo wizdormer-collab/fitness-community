@@ -14,11 +14,11 @@ Mapped to §27's loop — every item below serves at least one stage.
 
 | Loop stage | MVP capability | Screens |
 |---|---|---|
-| **DISCOVER** | Browse communities, sessions, venues, trainers by area/category | `/app/discover`, `/app/community`, `/app/community/[id]` |
-| **CONNECT** | Join a community, join a session, see who's coming | `/app/match` (onboarding), `/app/sessions`, `/app/sessions/[id]` |
-| **COMMIT** | Weekly commitment, preferred days/times, session schedule | `/onboarding/level`, `/app/progress` |
+| **DISCOVER** | Browse communities, sessions, venues, trainers by area/category | `/app/discover`, `/app/community`, `/app/community/[id]`, `/app/trainers/[id]` |
+| **CONNECT** | Join a community, join a session, see who's coming, host your own | `/app/match` (onboarding), `/app/sessions`, `/app/sessions/[id]`, `/app/sessions/new` |
+| **COMMIT** | Weekly commitment, preferred days/times, session schedule | `/onboarding/level`, `/app/progress`, `/app/plans` |
 | **TRAIN** | QR + manual venue check-in, spot meter | `/app/checkin`, `/app/sessions/[id]` |
-| **TRACK** | Manual workout log, streaks, personal records | `/app/log`, `/app/progress` |
+| **TRACK** | Manual workout log, streaks, personal records, wearable connections | `/app/log`, `/app/progress`, `/app/wearables` |
 | **IMPROVE** | Weekly volume, consistency heatmap, PR list, activity split | `/app/progress` |
 | **SHARE** | Fitness-first community feed, challenges, leaderboards | `/app/community`, `/app/boards` |
 | **RETURN** | Narrow notification set, accountability nudge on Home | `/app/notifications`, `/app` |
@@ -26,6 +26,10 @@ Mapped to §27's loop — every item below serves at least one stage.
 ### Supporting MVP surfaces
 - **Onboarding** — 7 steps covering §26's new-user journey end to end.
 - **Profile** — goals, activities, level, communities, edit sheet.
+- **Wearables** — connection UI only (`/app/wearables`): pairing saves a
+  preference on the device, and the copy states that nothing is read yet.
+- **Weekly plan** — `/app/plans`, derived from the setup and the live
+  session board; no seeded programme behind it.
 - **Offline** — service worker + `/offline` with the low-bandwidth copy (§37).
 - **Safety** — report, block, privacy controls, no exact location shown (§24).
 
@@ -37,13 +41,16 @@ Mapped to §27's loop — every item below serves at least one stage.
 |---|---|---|
 | **Gym crowd levels** | §14 *"Cut, revisit after PMF"* | Marked experimental by the PRD itself. Discover shows a line stating it is cut rather than a disabled placeholder. |
 | **GPS-based check-in** | §13 | Needs per-gym geofencing, which depends on the business layer. v1 ships QR + manual venue code. |
-| **Wearable integrations** | §15 | Manual entry first; integrations come after product-market validation. Stated on the Log screen. |
-| **WhatsApp session flyer** | — | Borrowed as an idea, **not built**. Deferred with the create-session host flow. |
-| **Create-session host flow** | — | Deferred. Every session in the prototype is seed data. |
-| **Bookings & payments** | §32 | Phase 2. Trainers are discoverable in v1; the detail sheet says so. |
-| **Trainer profiles (full)** | §21 | Phase 2. Discover surfaces trainers via a bottom sheet instead of a route. |
+| **Wearable data imports** | §15 | Connection UI ships (Phase 1, `/app/wearables`) but pairing only saves a preference — no platform API is called, so no workout data is imported. Manual entry stays first. |
+| **WhatsApp session flyer** | — | Borrowed as an idea, **not built**. The Phase 1 host flow creates sessions in-app instead. |
+| **Bookings & payments** | §32 | Phase 2. `/app/trainers/[id]` says so on-screen rather than showing a dead booking button. |
 | **Monetization** | §28 | PRD: monetisation comes *after* engagement is validated. No pricing UI. |
+| **Admin self-serve** | — | **Admin is never self-serve.** Admin accounts are provisioned by the team: there is no sign-up, role switch or claim flow anywhere in the product, so the prototype ships no admin routes and no admin UI to cut. |
 | **Non-Lagos cities** | §35 | Lagos only: Lekki, VI, Ikoyi, Yaba, Ikeja, Surulere. |
+
+Phase 1 moved four items **out** of this table into §4: the weekly plan,
+the wearable connection UI, full trainer profiles and the create-session
+host flow.
 
 ---
 
@@ -55,9 +62,9 @@ prototype, without adding new modules:
 | # | Borrow | Where it landed |
 |---|---|---|
 | 1 | **Show who's going**, not just a count | `AvatarStack` on Home's today-session, session list rows, session detail, community rails |
-| 2 | ~~WhatsApp session flyer~~ | **Deferred** — not built |
-| 3 | ~~Create-session host flow~~ | **Deferred** — not built |
-| 4 | **Public weekly commitment** | Home callout ("This week I'm training 4×") and Progress commitment line |
+| 2 | ~~WhatsApp session flyer~~ | **Not built** — the host flow creates sessions in-app instead |
+| 3 | **Create-session host flow** | Phase 1 — `/app/sessions/new` writes through `addSession` into the shared board |
+| 4 | **Public weekly commitment** | Home callout ("This week I'm training 4×"), Progress commitment line and `/app/plans` |
 | 5 | — | — |
 | 6 | **Low-bandwidth / copy discipline** | `/offline` copy, short verbs, plain sentence lengths throughout |
 
@@ -68,7 +75,7 @@ prototype, without adding new modules:
 | Phase | Content | Status in this prototype |
 |---|---|---|
 | **0 — Now (MVP)** | 6 modules above, Lagos only, manual entry, QR check-in | **Built** |
-| **1** | Workout plans, wearables, full trainer profiles, host flow | Not built |
+| **1** | Workout plans, wearables, full trainer profiles, host flow | **Built** — `/app/plans` (plan derived from setup + board), `/app/wearables` (connection UI only), `/app/trainers/[id]`, `/app/sessions/new` |
 | **2** | Bookings, payments, business subscriptions, trainer marketplace | Not built (information only) |
 | **3** | Events & paid event commission, sponsored challenges | Not built |
 | **4** | AI assistance, advanced analytics | Not built |
@@ -82,12 +89,15 @@ Monetisation enters only from Phase 2, per §28.
 
 Static mocks in `src/lib/mock-data.ts` — no backend:
 
-- 8 people (including `ME`), 7 communities, 7 sessions, 6 posts, 6 discover
-  items (trainers/gyms/events), 3 challenges, 8 notifications, 6 workouts,
-  1 progress snapshot, 5 venues with rotating codes.
+- 12 people (including `ME`), 8 communities, 8 sessions, 6 posts, 19 discover
+  items (gyms, trainers, events, challenges), 3 challenges, 8 notifications,
+  6 workouts, 1 progress snapshot, 4 check-in venues with rotating codes.
 - Areas, activities, goals, levels, time slots, weekdays and notification
   kinds are declared in `src/lib/types.ts` and are the vocabulary the icons
   are keyed on.
+- Phase 1 state is not mock data: hosted sessions (`extraSessions`) and
+  wearable connections live in the prototype store and are written through
+  `addSession` / `toggleWearable`.
 
 **No emoji reaches the render layer.** The `emoji` fields on `types.ts` /
 `mock-data.ts` are retained as a future REST contract; the UI keys icons by
@@ -104,4 +114,4 @@ domain id instead.
 - [x] Cuts are *stated in the UI*, not shown as disabled placeholders
 - [x] Lagos-only vocabulary throughout (areas, venues, ₦ pricing)
 - [x] Works offline (service worker + `/offline` recovery route)
-- [x] 21 routes build, lint clean, type clean
+- [x] 25 routes build, lint clean, type clean

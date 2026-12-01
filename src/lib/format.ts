@@ -2,9 +2,11 @@ import {
   ACTIVITIES,
   FITNESS_LEVELS,
   LAGOS_AREAS,
+  WEEKDAYS,
   type ActivityId,
   type FitnessLevelId,
   type LagosAreaId,
+  type WeekdayId,
 } from "@/lib/types";
 
 // ---------- Lookups ----------
@@ -117,6 +119,41 @@ export function shortDate(date: Date): string {
   return `${DAY_NAMES[date.getDay()]!.slice(0, 3)} ${date.getDate()} ${
     MONTHS[date.getMonth()]
   }`;
+}
+
+const SHORT_TO_WEEKDAY: Record<string, WeekdayId> = {
+  sun: "sun",
+  mon: "mon",
+  tue: "tue",
+  wed: "wed",
+  thu: "thu",
+  fri: "fri",
+  sat: "sat",
+};
+
+/**
+ * Which weekday a session falls on, for the weekly plan grid.
+ *
+ * Sessions record their date as "Wed 29 Oct" (seed) or "Sat 8 Nov" (hosted
+ * via `shortDate`), so the leading weekday token is the reliable source; the
+ * long dayLabel ("Saturday") is the fallback, and Today/Tomorrow resolve
+ * against the real clock. Never guesses from anything else.
+ */
+export function weekdayOfSession(s: { dayLabel: string; date: string }): WeekdayId {
+  const fromDate = SHORT_TO_WEEKDAY[s.date.slice(0, 3).toLowerCase()];
+  if (fromDate) return fromDate;
+  const fromLabel = WEEKDAYS.find(
+    (w) => w.long.toLowerCase() === s.dayLabel.toLowerCase(),
+  );
+  if (fromLabel) return fromLabel.id;
+  const today = SHORT_TO_WEEKDAY[
+    dayName(new Date().getDay()).slice(0, 3).toLowerCase()
+  ] ?? "mon";
+  if (s.dayLabel === "Tomorrow") {
+    const i = WEEKDAYS.findIndex((w) => w.id === today);
+    return WEEKDAYS[(i + 1) % 7]!.id;
+  }
+  return today;
 }
 
 /** "Today" | "Tomorrow" | "Sat 12 Oct" */

@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Avatar, AvatarStack } from "@/components/ui/avatar";
-import { Badge, List, ListRow, SectionHeader } from "@/components/ui/card";
+import { AvatarStack } from "@/components/ui/avatar";
+import { Badge, SectionHeader } from "@/components/ui/card";
 import { Button, Chip } from "@/components/ui/controls";
-import { BottomSheet } from "@/components/ui/sheet";
 import { EmptyState, Skeleton } from "@/components/ui/state";
 import { ScreenHeader } from "@/components/ui/header";
 import { SessionCard } from "@/components/ui/session-card";
@@ -16,7 +15,7 @@ import {
   DISCOVER_CATEGORIES,
   type DiscoverCategoryId,
 } from "@/lib/types";
-import { attending, activityLabel, areaLabel, grouped } from "@/lib/format";
+import { attending, activityLabel, areaLabel } from "@/lib/format";
 import { usePrototype } from "@/lib/prototype-state";
 // Type-only import: erased at build time, so `@/lib/selectors` stays a lazily
 // loaded chunk. That boundary is what makes the loading and error states below
@@ -216,13 +215,7 @@ function CommunityCard({ result }: { result: CommunityResult }) {
 }
 
 /** Venues, coaches, events and challenges — the data holds no image for these. */
-function ListingCard({
-  result,
-  onOpen,
-}: {
-  result: ListingResult;
-  onOpen: (result: ListingResult) => void;
-}) {
+function ListingCard({ result }: { result: ListingResult }) {
   const item = result.item;
   const body = (
     <Frame>
@@ -267,21 +260,9 @@ function ListingCard({
     </Frame>
   );
 
-  // Trainers resolve to a detail sheet — PRD §21 profiles are not built yet,
-  // so there is no route to link to.
-  if (item.sheet) {
-    return (
-      <button
-        key={result.id}
-        type="button"
-        onClick={() => onOpen(result)}
-        className="block h-full w-full text-left"
-      >
-        {body}
-      </button>
-    );
-  }
-
+  // Trainers resolve to their full profile route (Phase 1) — `href` is set
+  // on their row in `buildDiscoverResults`, so this falls through with every
+  // other linked listing. No sheet, no dead end.
   if (item.href) {
     return (
       <Link key={result.id} href={item.href} className="block h-full">
@@ -326,26 +307,26 @@ export default function Discover() {
   const [cat, setCat] = useState<DiscoverCategoryId>("all");
   const [rawQuery, setRawQuery] = useState("");
   const [query, setQuery] = useState("");
-  const [sheet, setSheet] = useState<ListingResult | null>(null);
   const [data, setData] = useState<DiscoverData | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   // Join state feeds the attendance figures. Without it a card would report
   // the seeded count forever and drift from Sessions and Home the moment the
-  // user joined or left something.
-  const { isSessionJoined } = usePrototype();
+  // user joined or left something. Hosted sessions feed the result set.
+  const { isSessionJoined, state } = usePrototype();
 
   // Data is behind a dynamic import so "loading" and "error" are conditions the
   // screen can actually be in (chunk fetch fails offline or after a deploy),
   // not simulated. No setState runs synchronously here — results and failures
   // both arrive through the promise callbacks. Re-running when the join state
-  // changes keeps `taken` honest without giving up the boundary.
+  // or the hosted-session list changes keeps `taken` honest without giving up
+  // the boundary.
   useEffect(() => {
     let cancelled = false;
     import("@/lib/selectors")
       .then((mod) => {
-        const results = mod.buildDiscoverResults();
+        const results = mod.buildDiscoverResults(state.extraSessions);
         const people: Record<string, Person[]> = {};
         const taken: Record<string, number> = {};
 
@@ -370,7 +351,7 @@ export default function Discover() {
     return () => {
       cancelled = true;
     };
-  }, [attempt, isSessionJoined]);
+  }, [attempt, isSessionJoined, state.extraSessions]);
 
   // Debounce the applied query so typing does not re-filter on every keystroke.
   // The pending gap is *derived* (rawQuery vs query) rather than stored — no
@@ -433,7 +414,6 @@ export default function Discover() {
     : cat === "all"
       ? "All results"
       : activeLabel;
-  const trainer = sheet?.trainer;
 
   return (
     <div>
@@ -616,11 +596,7 @@ export default function Discover() {
               />
               <div className={GRID}>
                 {(listings as ListingResult[]).map((result) => (
-                  <ListingCard
-                    key={result.id}
-                    result={result}
-                    onOpen={setSheet}
-                  />
+                  <ListingCard key={result.id} result={result} />
                 ))}
               </div>
             </section>
@@ -650,75 +626,6 @@ export default function Discover() {
           disabled placeholder.
         </p>
       </div>
-
-      <BottomSheet
-        open={!!sheet}
-        onClose={() => setSheet(null)}
-        title={sheet?.item.title}
-      >
-        {sheet && (
-          <div className="space-y-5">
-            <div className="flex items-center gap-4">
-              {trainer && (
-                <Avatar
-                  initials={trainer.initials}
-                  tone={trainer.tone}
-                  size="lg"
-                />
-              )}
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-ink-50">
-                  {sheet.item.sheet?.profession}
-                </p>
-                <p className="num mt-0.5 text-xs text-ink-400">
-                  {areaLabel(sheet.item.area)}
-                  {sheet.item.distanceKm > 0 && (
-                    <> · {grouped(sheet.item.distanceKm)} km away</>
-                  )}
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-volt-700">
-                  <Star className="h-3.5 w-3.5" />
-                  <span className="num font-bold">
-                    {trainer?.rating ?? sheet.item.rating}
-                  </span>
-                  <span className="text-ink-500">
-                    ({sheet.item.sheet?.reviewCount} reviews)
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            <List variant="surface">
-              {(
-                [
-                  ["Speciality", sheet.item.sheet?.speciality],
-                  ["From", sheet.item.sheet?.fromPrice],
-                  ["Availability", sheet.item.sheet?.availability],
-                  ["Rating", `${trainer?.rating ?? sheet.item.rating} / 5`],
-                ] as [string, string | undefined][]
-              ).map(([k, v]) => (
-                <ListRow key={k}>
-                  <span className="flex items-baseline justify-between gap-4">
-                    <span className="text-[12px] font-bold uppercase tracking-wider text-ink-500">
-                      {k}
-                    </span>
-                    <span className="text-[13px] font-semibold text-ink-100">
-                      {v}
-                    </span>
-                  </span>
-                </ListRow>
-              ))}
-            </List>
-
-            <div className="rounded-xl border border-info-500/30 bg-info-500/10 p-3.5">
-              <p className="text-[12px] leading-relaxed text-info-600">
-                Bookings and payments arrive in Phase 2 (PRD §32). Trainers are
-                discoverable in v1 so you can find and follow them.
-              </p>
-            </div>
-          </div>
-        )}
-      </BottomSheet>
     </div>
   );
 }
