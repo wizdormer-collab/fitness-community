@@ -27,7 +27,7 @@ export default function Location() {
       ctaLabel="Continue"
       nextHref="/onboarding/goals"
       onNext={commit}
-      hint="You can change this later in Profile."
+      hint="Lagos neighbourhoods only for now — we launch area by area."
     >
       <FieldLabel>Choose your area</FieldLabel>
       <List variant="surface">
@@ -37,6 +37,7 @@ export default function Location() {
             <ListRow
               key={a.id}
               layout="block"
+              selected={active}
               className={cn("py-3.5", active && "bg-volt-400/[0.12]")}
               onClick={() => setArea(a.id)}
             >
@@ -80,15 +81,19 @@ export default function Location() {
         <label className="flex items-center gap-3 rounded-xl border border-ink-600 bg-ink-850 px-4 py-3.5 focus-within:border-volt-400">
           <Glyph name="gym" size={19} className="text-ink-500" />
           <input
+            aria-label="Your current gym"
             value={gym}
             onChange={(e) => setGym(e.target.value)}
+            // Same60-char bound Profile's editor enforces — without it a
+            // longer answer here would be saved now and rejected on edit.
+            maxLength={60}
             placeholder="e.g. i-Fitness Lekki"
             className="w-full min-w-0 bg-transparent text-[15px] text-ink-50 outline-none placeholder:text-ink-600"
           />
         </label>
         <p className="mt-2.5 text-xs leading-relaxed text-ink-500">
-          Used to suggest nearby communities and sessions. Never shown on your
-          public profile without your permission.
+          Prefills the venue when you log a workout and shows on your Profile.
+          Never shared publicly.
         </p>
       </div>
     </OnboardingShell>

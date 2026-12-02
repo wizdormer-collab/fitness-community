@@ -144,10 +144,12 @@ export default function Profile() {
         backHref="/app"
         backLabel="Home"
         right={
+          /* min-h-11: the header Edit button was ~28px tall — under the
+             44px tap-target minimum on touch. */
           <button
             type="button"
             onClick={openEditor}
-            className="rounded-lg border border-ink-600 px-2.5 py-1.5 text-[11px] font-semibold text-ink-200 transition hover:border-volt-400 hover:text-volt-700"
+            className="inline-flex min-h-11 items-center rounded-lg border border-ink-600 px-3 text-[11px] font-semibold text-ink-200 transition hover:border-volt-400 hover:text-volt-700"
           >
             Edit
           </button>
@@ -209,13 +211,16 @@ export default function Profile() {
 
           {/* Matching inputs (PRD §7) — one list, not a box of dividers */}
           <section className="mb-6">
+            {/* Only Home gym is editable in place — the matching inputs are
+                display-only, so the old "editable here" promised edits the
+                rows below can't deliver. */}
             <SectionHeader
               label="Matched on"
-              hint="Set in onboarding · editable here"
+              hint="Set in onboarding · Home gym editable here"
               action={{ label: "Re-do setup", href: "/onboarding/goals" }}
             />
             <List>
-              <ListRow className="px-0 py-4">
+              <ListRow flush className="py-4">
                 <Field label="Goals">
                   {goals.map((g) => (
                     <Pill key={g} className="mr-1.5 mb-1.5 inline-flex">
@@ -224,7 +229,7 @@ export default function Profile() {
                   ))}
                 </Field>
               </ListRow>
-              <ListRow className="px-0 py-4">
+              <ListRow flush className="py-4">
                 <Field label="Activities">
                   {activities.map((a) => (
                     <Pill key={a} className="mr-1.5 mb-1.5 inline-flex">
@@ -233,25 +238,30 @@ export default function Profile() {
                   ))}
                 </Field>
               </ListRow>
-              <ListRow className="px-0 py-4">
+              <ListRow flush className="py-4">
                 <Field label="Training days">
                   <div className="flex flex-wrap gap-1.5">
-                    {WEEKDAYS.map((d) => (
-                      <span
-                        key={d.id}
-                        className={`flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold ${
-                          profile.preferredDays.includes(d.id)
-                            ? "bg-volt-400 text-onvolt"
-                            : "bg-ink-750 text-ink-500"
-                        }`}
-                      >
-                        {d.label}
-                      </span>
-                    ))}
+                    {WEEKDAYS.map((d) => {
+                      const on = profile.preferredDays.includes(d.id);
+                      return (
+                        <span
+                          key={d.id}
+                          className={`flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold ${
+                            on ? "bg-volt-400 text-onvolt" : "bg-ink-750 text-ink-500"
+                          }`}
+                        >
+                          <span className="sr-only">{d.label}: </span>
+                          {d.label}
+                          <span className="sr-only">
+                            {on ? " selected" : " not selected"}
+                          </span>
+                        </span>
+                      );
+                    })}
                   </div>
                 </Field>
               </ListRow>
-              <ListRow className="px-0 py-4">
+              <ListRow flush className="py-4">
                 <Field label="Preferred time">
                   {slots.map((s) => (
                     <Pill key={s} className="mr-1.5 mb-1.5 inline-flex">
@@ -260,7 +270,7 @@ export default function Profile() {
                   ))}
                 </Field>
               </ListRow>
-              <ListRow className="px-0 py-4">
+              <ListRow flush className="py-4">
                 <span className="flex items-center justify-between gap-3">
                   <span>
                     <span className="block text-[11px] font-bold uppercase tracking-wider text-ink-500">
@@ -270,10 +280,11 @@ export default function Profile() {
                       {profile.currentGym || "Not set"}
                     </span>
                   </span>
+                  {/* min-h-11: same 28px tap target as the header Edit. */}
                   <button
                     type="button"
                     onClick={openEditor}
-                    className="shrink-0 rounded-lg border border-ink-600 px-2.5 py-1.5 text-[11px] font-semibold text-ink-200 transition hover:border-volt-400 hover:text-volt-700"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-ink-600 px-3 text-[11px] font-semibold text-ink-200 transition hover:border-volt-400 hover:text-volt-700"
                   >
                     Edit
                   </button>
@@ -295,7 +306,7 @@ export default function Profile() {
                 <p className="text-sm text-ink-400">No communities joined yet.</p>
                 <Link
                   href="/app/discover"
-                  className="mt-2 inline-block text-sm font-semibold text-volt-700"
+                  className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-volt-700"
                 >
                   Find your people →
                 </Link>
@@ -333,6 +344,12 @@ export default function Profile() {
             {joinedSessions.length === 0 ? (
               <div className="py-4 text-center">
                 <p className="text-sm text-ink-400">Nothing committed yet.</p>
+                <Link
+                  href="/app/sessions"
+                  className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-volt-700"
+                >
+                  Browse sessions →
+                </Link>
               </div>
             ) : (
               <List>
@@ -343,7 +360,9 @@ export default function Profile() {
                         <span className="block truncate text-sm font-semibold text-ink-100">
                           {s.title}
                         </span>
-                        <span className="num block truncate text-[11px] text-ink-500">
+                        {/* Wrap, don't truncate — the location is the row's
+                            only context and clipping it hid where/when. */}
+                        <span className="num block text-[11px] leading-snug text-ink-500">
                           {s.dayLabel} {s.date} · {s.time} · {s.location}
                         </span>
                       </span>

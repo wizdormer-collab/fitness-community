@@ -15,7 +15,7 @@ Mapped to §27's loop — every item below serves at least one stage.
 | Loop stage | MVP capability | Screens |
 |---|---|---|
 | **DISCOVER** | Browse communities, sessions, venues, trainers by area/category | `/app/discover`, `/app/community`, `/app/community/[id]`, `/app/trainers/[id]` |
-| **CONNECT** | Join a community, join a session, see who's coming, host your own | `/app/match` (onboarding), `/app/sessions`, `/app/sessions/[id]`, `/app/sessions/new` |
+| **CONNECT** | Join a community, join a session, see who's coming, host your own | `/onboarding/match`, `/app/sessions`, `/app/sessions/[id]`, `/app/sessions/new` |
 | **COMMIT** | Weekly commitment, preferred days/times, session schedule | `/onboarding/level`, `/app/progress`, `/app/plans` |
 | **TRAIN** | QR + manual venue check-in, spot meter | `/app/checkin`, `/app/sessions/[id]` |
 | **TRACK** | Manual workout log, streaks, personal records, wearable connections | `/app/log`, `/app/progress`, `/app/wearables` |

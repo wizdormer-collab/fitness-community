@@ -4,27 +4,25 @@ import { cn } from "@/lib/cn";
 interface CardProps {
   children: React.ReactNode;
   className?: string;
-  onClick?: () => void;
   style?: React.CSSProperties;
   as?: "div" | "article";
 }
 
-/** A genuinely framed thing — one per screen where possible. */
+/** A genuinely framed thing — one per screen where possible.
+ *  Deliberately has no onClick: a clickable div can't be operated from the
+ *  keyboard, and no call site needs one (links wrap cards instead). */
 export function Card({
   children,
   className,
-  onClick,
   style,
   as = "div",
 }: CardProps) {
   const Tag = as;
   return (
     <Tag
-      onClick={onClick}
       style={style}
       className={cn(
         "card-shine rounded-2xl border border-ink-700 bg-ink-800",
-        onClick && "cursor-pointer transition active:scale-[0.985]",
         className,
       )}
     >
@@ -49,8 +47,11 @@ interface SectionHeaderProps {
   className?: string;
 }
 
+// min-h-11 holds the section-header action at a 44px tap target; the old
+// -my-1.5/py-1.5 combo sized it to ~28px, and the negative margin existed
+// only to claw back space the tiny target never used.
 const actionClass =
-  "shrink-0 text-[13px] font-semibold text-volt-700 transition hover:text-volt-800";
+  "shrink-0 inline-flex min-h-11 items-center rounded-lg px-2.5 py-2 text-[13px] font-semibold text-volt-700 transition hover:bg-volt-100 hover:text-volt-800";
 
 export function SectionHeader({
   label,
@@ -141,6 +142,13 @@ interface ListRowProps {
   chevron?: boolean;
   /** `row` is the compact one-line/one-chip row; `block` stacks full-width content. */
   layout?: "row" | "block";
+  /** Sit flush with the section header — swaps px-4 out instead of appending a
+   *  conflicting override (`cn` is a plain join, so className="px-0" would
+   *  silently lose to the base px-4 on emit order). */
+  flush?: boolean;
+  /** Marks a selectable row (renders `aria-pressed` on the button form) so
+   *  multi-select rows aren't announced as plain, stateless buttons. */
+  selected?: boolean;
   className?: string;
 }
 
@@ -150,10 +158,14 @@ export function ListRow({
   onClick,
   chevron = false,
   layout = "row",
+  flush = false,
+  selected,
   className,
 }: ListRowProps) {
   const cls = cn(
-    layout === "block" ? "w-full px-4 py-4 text-left" : "flex w-full items-center gap-3 px-4 py-3.5 text-left",
+    layout === "block"
+      ? `w-full ${flush ? "" : "px-4"} py-4 text-left`
+      : `flex w-full items-center gap-3 ${flush ? "" : "px-4"} py-3.5 text-left`,
     (href || onClick) && "transition hover:bg-ink-750/70 active:bg-ink-750",
     className,
   );
@@ -191,7 +203,12 @@ export function ListRow({
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={cls}>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={selected}
+        className={cls}
+      >
         {inner}
       </button>
     );
@@ -231,18 +248,16 @@ export function Badge({ children, tone = "muted", className }: BadgeProps) {
 export function Pill({
   children,
   className,
-  onClick,
 }: {
   children: React.ReactNode;
   className?: string;
-  onClick?: () => void;
 }) {
+  // No onClick either — a span with a click handler is invisible to keyboard
+  // users. Anything tappable uses Chip (href/onClick) instead.
   return (
     <span
-      onClick={onClick}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-lg bg-ink-750 px-2.5 py-1 text-xs font-medium text-ink-300",
-        onClick && "cursor-pointer",
         className,
       )}
     >

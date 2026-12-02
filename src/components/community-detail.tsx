@@ -256,7 +256,9 @@ export function CommunityDetail({ id }: { id: string }) {
           <EmptyState
             icon="chat"
             title="No posts yet"
-            body="Be the first to share a session or a win."
+            body="No posts in this group yet — sessions and wins shared here will appear in this feed."
+            level={3}
+            action={<Chip href="/app/discover">Find more communities</Chip>}
           />
         )}
       </section>
@@ -272,15 +274,17 @@ export function CommunityDetail({ id }: { id: string }) {
           number are never shown publicly.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Chip size="sm" onClick={() => undefined}>
+          {/* Display-only: the prototype has no report/block/privacy screens,
+              so these are labels for the guarantee above, not buttons. */}
+          <Chip size="sm">
             <Glyph name="flag" size={13} strokeWidth={2} />
             Report content
           </Chip>
-          <Chip size="sm" onClick={() => undefined}>
+          <Chip size="sm">
             <Glyph name="mute" size={13} strokeWidth={2} />
             Block member
           </Chip>
-          <Chip size="sm" onClick={() => undefined}>
+          <Chip size="sm">
             <Glyph name="lock" size={13} strokeWidth={2} />
             Privacy controls
           </Chip>

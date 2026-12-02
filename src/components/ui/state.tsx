@@ -6,14 +6,20 @@ export function EmptyState({
   title,
   body,
   action,
+  level = 2,
   className,
 }: {
   icon: GlyphName;
   title: string;
   body: string;
   action?: React.ReactNode;
+  /** Heading level: 2 under a page h1 (default), 3 inside a section whose
+   *  SectionHeader already owns the h2, 1 on not-found pages that render no
+   *  ScreenHeader heading of their own. */
+  level?: 1 | 2 | 3;
   className?: string;
 }) {
+  const Heading = (`h${level}` as const) as "h1" | "h2" | "h3";
   return (
     <div
       className={cn(
@@ -24,7 +30,14 @@ export function EmptyState({
       <span className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-ink-750 text-ink-300">
         <Glyph name={icon} size={22} />
       </span>
-      <h3 className="font-display text-base font-bold text-ink-100">{title}</h3>
+      <Heading
+        className={cn(
+          "font-display font-bold text-ink-100",
+          level === 1 ? "text-xl" : "text-base",
+        )}
+      >
+        {title}
+      </Heading>
       <p className="mt-1.5 max-w-[26ch] text-sm leading-relaxed text-ink-400">
         {body}
       </p>

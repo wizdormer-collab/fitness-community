@@ -38,12 +38,18 @@ export default function Level() {
       step={5}
       back="/onboarding/activities"
       title="How do you train?"
-      subtitle="Your level and schedule are the two things a training partner actually needs to match on."
+      subtitle="Your level is the first thing a training partner needs — we match on it alongside your area and shared activities."
       ctaLabel="Continue"
       nextHref="/onboarding/match"
       onNext={commit}
-      valid={days.length > 0}
-      hint={days.length === 0 ? "Pick at least one training day" : undefined}
+      valid={days.length > 0 && slots.length > 0}
+      hint={
+        days.length === 0
+          ? "Pick at least one training day"
+          : slots.length === 0
+            ? "Pick at least one workout time"
+            : undefined
+      }
     >
       <FieldLabel>Your level</FieldLabel>
       <List variant="surface">
@@ -53,6 +59,7 @@ export default function Level() {
             <ListRow
               key={l.id}
               layout="block"
+              selected={active}
               className={cn("py-3.5", active && "bg-volt-400/[0.12]")}
               onClick={() => setLevel(l.id)}
             >
@@ -125,6 +132,7 @@ export default function Level() {
               <ListRow
                 key={t.id}
                 layout="block"
+                selected={active}
                 className={cn("py-3.5", active && "bg-volt-400/[0.12]")}
                 onClick={() => toggleSlot(t.id)}
               >

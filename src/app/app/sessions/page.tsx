@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Chip } from "@/components/ui/controls";
 import { ScreenHeader } from "@/components/ui/header";
 import { SessionCard } from "@/components/ui/session-card";
+import { SectionHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/state";
 import { cn } from "@/lib/cn";
 import { userById, upcoming, visibleSpots } from "@/lib/selectors";
@@ -76,6 +77,9 @@ export default function Sessions() {
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
+            // Selection is also state: colour alone leaves the active filter
+            // unreadable to screen readers and forced-colour modes.
+            aria-pressed={filter === f.id}
             className={cn(
               "flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition",
               filter === f.id
@@ -89,6 +93,8 @@ export default function Sessions() {
       </div>
 
       {list.length === 0 ? (
+        /* Every filter gets a next step — the old copy told Upcoming (the
+           default tab) to "try Upcoming" and offered it no action at all. */
         <EmptyState
           icon="classes"
           title={
@@ -103,43 +109,59 @@ export default function Sessions() {
               ? "Join a session and it will show up here with reminders and a check-in code."
               : filter === "free"
                 ? "Every session on the schedule has a fee this week. Browse Upcoming to see them all."
-                : "No sessions match this filter. Try Upcoming or check Discover for more."
+                : "The schedule is clear right now. Communities post their new sessions to Discover first."
           }
           action={
-            filter === "upcoming" ? undefined : (
+            filter === "upcoming" ? (
+              <Chip href="/app/discover">Open Discover</Chip>
+            ) : (
               <Chip onClick={() => setFilter("upcoming")}>Browse upcoming</Chip>
             )
           }
         />
       ) : (
-        /* A browse grid of repeated session cards is the documented exception
-           to the two-card budget (UI-SPEC §3). The same three-switch grid
-           Discover uses, so the shared card keeps one density everywhere. */
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {list.map((s) => {
-            // Joining/leaving moves capacity by one (visibleSpots) — the
-            // attendee count moves with it, from the same delta, so the
-            // number beside the avatars can never disagree with the meter.
-            const spots = visibleSpots(s, s.nowJoined);
-            const going = s.attendeeIds.length + (spots - s.spotsTaken);
+        <>
+          {/* h2 under the page h1: the cards below are h3, so skipping this
+              level would leave the heading outline with a hole in it. */}
+          <SectionHeader
+            label={
+              filter === "joined"
+                ? "Sessions you've joined"
+                : filter === "free"
+                  ? "Free sessions"
+                  : "Upcoming sessions"
+            }
+            hint={`${list.length} ${list.length === 1 ? "session" : "sessions"} · tap a card for details`}
+          />
+          {/* A browse grid of repeated session cards is the documented exception
+              to the two-card budget (UI-SPEC §3). The same three-switch grid
+              Discover uses, so the shared card keeps one density everywhere. */}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {list.map((s) => {
+              // Joining/leaving moves capacity by one (visibleSpots) — the
+              // attendee count moves with it, from the same delta, so the
+              // number beside the avatars can never disagree with the meter.
+              const spots = visibleSpots(s, s.nowJoined);
+              const going = s.attendeeIds.length + (spots - s.spotsTaken);
 
-            return (
-              <SessionCard
-                key={s.id}
-                session={s}
-                taken={spots}
-                going={going}
-                joined={s.nowJoined}
-                people={s.attendeeIds.slice(0, 4).map((id) => {
-                  const u = userById(id);
-                  return { initials: u.initials, tone: u.tone };
-                })}
-                sizes="(max-width: 1024px) 300px, 360px"
-                className="animate-fade-up"
-              />
-            );
-          })}
-        </div>
+              return (
+                <SessionCard
+                  key={s.id}
+                  session={s}
+                  taken={spots}
+                  going={going}
+                  joined={s.nowJoined}
+                  people={s.attendeeIds.slice(0, 4).map((id) => {
+                    const u = userById(id);
+                    return { initials: u.initials, tone: u.tone };
+                  })}
+                  sizes="(max-width: 1024px) 300px, 360px"
+                  className="animate-fade-up"
+                />
+              );
+            })}
+          </div>
+        </>
       )}
 
       <div className="mt-7 border-l-2 border-volt-600 pl-4">

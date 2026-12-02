@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { StepDots } from "@/components/ui/header";
 import { Button } from "@/components/ui/controls";
 import { Photo } from "@/components/ui/photo";
+import { usePrototype } from "@/lib/prototype-state";
 import { cn } from "@/lib/cn";
 
 const TOTAL_STEPS = 7;
@@ -50,6 +51,10 @@ export function OnboardingShell({
   hint?: string;
 }) {
   const router = useRouter();
+  const { state } = usePrototype();
+  // When setup has already been completed this is a re-run (Profile → Re-do
+  // setup) — every step needs a way back out, not just the last one.
+  const canExit = state.onboarded;
 
   const advance = () => {
     if (nextHref) router.push(nextHref);
@@ -91,7 +96,7 @@ export function OnboardingShell({
               <span className="text-volt-400">Show up.</span>
             </p>
             <p className="mt-5 max-w-[38ch] text-[15px] leading-relaxed text-white/70">
-              The community-based fitness platform for Nigeria. Seven quick
+              The community-based fitness platform for Nigeria. A few quick
               questions and we&apos;ll match you with communities, sessions
               and training partners near you.
             </p>
@@ -138,7 +143,7 @@ export function OnboardingShell({
               <Link
                 href={back}
                 aria-label="Back"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-700 text-ink-300 transition hover:text-ink-100"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-700 text-ink-300 transition hover:text-ink-100"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path
@@ -151,13 +156,19 @@ export function OnboardingShell({
                 </svg>
               </Link>
             ) : (
-              <span className="h-9 w-9" />
+              <span className="h-11 w-11" />
             )}
             <StepDots step={step} total={TOTAL_STEPS} className="lg:hidden" />
             <span className="hidden text-[11px] font-bold uppercase tracking-[0.16em] text-ink-400 lg:inline">
               Step {step + 1} of {TOTAL_STEPS}
             </span>
-            <span className="h-9 w-9" />
+            {canExit ? (
+              <Button href="/app" size="sm" variant="ghost">
+                Back to app
+              </Button>
+            ) : (
+              <span className="h-11 w-11" />
+            )}
           </header>
 
           <main className="flex-1 overflow-y-auto no-scrollbar">

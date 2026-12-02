@@ -19,10 +19,28 @@ const ACCENTS: Record<string, { tone: "ok" | "warn" | "info" | "volt" | "muted";
 export function PostCard({ post }: { post: Post }) {
   const { isPostLiked, toggleLike } = usePrototype();
   const [expanded, setExpanded] = useState(false);
+  const [shared, setShared] = useState(false);
   const liked = isPostLiked(post.id);
   const likeDelta = liked && !post.liked ? 1 : !liked && post.liked ? -1 : 0;
   const likeCount = post.likes + likeDelta;
   const accent = ACCENTS[post.accent ?? ""];
+
+  // Real behaviour: hand the post's permalink to the OS share sheet, or copy
+  // it when there isn't one. Previously this button did nothing at all.
+  const share = async () => {
+    const url = `${window.location.origin}/app/community/${post.communityId ?? ""}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Show Up", text: post.text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 1800);
+    } catch {
+      // Share dismissed — nothing to do.
+    }
+  };
 
   return (
     <Card className="overflow-hidden animate-fade-up">
@@ -67,14 +85,14 @@ export function PostCard({ post }: { post: Post }) {
           </div>
         )}
 
-        <div className="mt-4 flex items-center gap-1 border-t border-ink-700 pt-3">
+        <div className="mt-4 flex items-center gap-2 border-t border-ink-700 pt-3">
           <button
             type="button"
             onClick={() => toggleLike(post.id)}
             aria-pressed={liked}
-            aria-label="Like"
+            aria-label={`Like ${post.authorName}'s post`}
             className={cn(
-              "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition active:scale-95",
+              "flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition active:scale-95",
               liked ? "text-volt-700" : "text-ink-400 hover:text-ink-200",
             )}
           >
@@ -86,7 +104,8 @@ export function PostCard({ post }: { post: Post }) {
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-ink-400 transition hover:text-ink-200 active:scale-95"
+            aria-label={`${post.comments.length} ${post.comments.length === 1 ? "comment" : "comments"} on ${post.authorName}'s post`}
+            className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-ink-400 transition hover:text-ink-200 active:scale-95"
           >
             <Comment className="h-4 w-4" />
             <span className="num">{post.comments.length}</span>
@@ -94,39 +113,47 @@ export function PostCard({ post }: { post: Post }) {
 
           <button
             type="button"
-            className="ml-auto rounded-lg px-2.5 py-1.5 text-xs font-semibold text-ink-400 transition hover:text-ink-200 active:scale-95"
+            onClick={share}
+            className="ml-auto rounded-lg px-2.5 py-2 text-xs font-semibold text-ink-400 transition hover:text-ink-200 active:scale-95"
           >
-            Share
+            {shared ? "Link copied" : "Share"}
           </button>
         </div>
 
-        {expanded && post.comments.length > 0 && (
-          <ul className="mt-3 space-y-3 border-t border-ink-700 pt-3 animate-fade-up">
-            {post.comments.map((c) => (
-              <li key={c.id} className="flex gap-2.5">
-                <Avatar
-                  initials={initialsOf(c.authorName)}
-                  tone={c.authorName.length % 8}
-                  size="xs"
-                />
-                <div className="min-w-0 flex-1 rounded-xl bg-ink-750 px-3 py-2">
-                  <p className="text-[12px] font-bold text-ink-100">
-                    {c.authorName}
-                  </p>
-                  <p className="mt-0.5 text-[13px] leading-snug text-ink-300">
-                    {c.text}
-                  </p>
-                  <p className="num mt-1 text-[11px] text-ink-600">{c.ago}</p>
-                </div>
-              </li>
-            ))}
-            <li>
-              <input
-                placeholder="Add a comment…"
-                className="w-full rounded-xl border border-ink-700 bg-ink-850 px-3.5 py-2.5 text-sm text-ink-100 outline-none placeholder:text-ink-600 focus:border-volt-400"
-              />
-            </li>
-          </ul>
+        {expanded && (
+          <div className="mt-3 border-t border-ink-700 pt-3 animate-fade-up">
+            {post.comments.length > 0 && (
+              <ul className="space-y-3">
+                {post.comments.map((c) => (
+                  <li key={c.id} className="flex gap-2.5">
+                    <Avatar
+                      initials={initialsOf(c.authorName)}
+                      tone={c.authorName.length % 8}
+                      size="xs"
+                    />
+                    <div className="min-w-0 flex-1 rounded-xl bg-ink-750 px-3 py-2">
+                      <p className="text-[12px] font-bold text-ink-100">
+                        {c.authorName}
+                      </p>
+                      <p className="mt-0.5 text-[13px] leading-snug text-ink-300">
+                        {c.text}
+                      </p>
+                      <p className="num mt-1 text-[11px] text-ink-600">{c.ago}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <input
+              aria-label={`Add a comment on ${post.authorName}'s post`}
+              placeholder={
+                post.comments.length === 0
+                  ? "Add the first comment…"
+                  : "Add a comment…"
+              }
+              className="mt-3 w-full rounded-xl border border-ink-700 bg-ink-850 px-3.5 py-2.5 text-sm text-ink-100 outline-none placeholder:text-ink-600 focus:border-volt-400"
+            />
+          </div>
         )}
       </div>
     </Card>

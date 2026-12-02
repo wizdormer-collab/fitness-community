@@ -13,6 +13,7 @@ import { ScreenHeader } from "@/components/ui/header";
 import { StatTile, Ring, StreakFlame } from "@/components/ui/metrics";
 import { BarChart, Sparkline, Heatmap, ActivitySplit } from "@/components/ui/charts";
 import { Chip } from "@/components/ui/controls";
+import { EmptyState } from "@/components/ui/state";
 import { Avatar } from "@/components/ui/avatar";
 import { Glyph } from "@/components/ui/glyph";
 import { usePrototype } from "@/lib/prototype-state";
@@ -259,31 +260,41 @@ export default function Progress() {
             label="Personal records"
             hint={`${records.length} ${plural(records.length, "record")}`}
           />
-          <List>
-            {records.map((r) => (
-              <ListRow key={r.id} className="px-0 py-3.5">
-                <span className="flex items-center gap-3.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-volt-400/[0.18] text-volt-700">
-                    <Glyph name="medal" size={19} strokeWidth={2} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-ink-100">
-                      {r.exercise}
+          {records.length === 0 ? (
+            <EmptyState
+              icon="trophy"
+              title="No records yet"
+              body="Log a workout with a result and your first personal record lands here."
+              level={3}
+              action={<Chip href="/app/log">Log a workout</Chip>}
+            />
+          ) : (
+            <List>
+              {records.map((r) => (
+                <ListRow key={r.id} flush className="py-3.5">
+                  <span className="flex items-center gap-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-volt-400/[0.18] text-volt-700">
+                      <Glyph name="medal" size={19} strokeWidth={2} />
                     </span>
-                    <span className="num block truncate text-[11px] text-ink-500">
-                      {/* A PR logged from the Log screen has no previous value
-                          to compare against — show the result, not a dash. */}
-                      {r.from ? `${r.from} → ${r.to}` : r.to}
-                      {r.unit ? ` ${r.unit}` : ""}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-ink-100">
+                        {r.exercise}
+                      </span>
+                      <span className="num block truncate text-[11px] text-ink-500">
+                        {/* A PR logged from the Log screen has no previous value
+                            to compare against — show the result, not a dash. */}
+                        {r.from ? `${r.from} → ${r.to}` : r.to}
+                        {r.unit ? ` ${r.unit}` : ""}
+                      </span>
                     </span>
+                    <Badge tone={r.isNew ? "volt" : "muted"}>
+                      {r.isNew ? "New PR" : r.ago}
+                    </Badge>
                   </span>
-                  <Badge tone={r.isNew ? "volt" : "muted"}>
-                    {r.isNew ? "New PR" : r.ago}
-                  </Badge>
-                </span>
-              </ListRow>
-            ))}
-          </List>
+                </ListRow>
+              ))}
+            </List>
+          )}
         </section>
 
         <section className="mb-6">
@@ -291,49 +302,59 @@ export default function Progress() {
             label="Recent workouts"
             action={{ label: "Log new", href: "/app/log" }}
           />
-          <List>
-            {recent.map((w) => {
-              const a = activityOf(w.activity);
-              return (
-                <ListRow key={w.id} className="px-0 py-3.5">
-                  {/* Phones: the metrics drop to their own line (indented to
-                      the title) instead of sharing one row and truncating
-                      mid-number. Side-by-side from sm up, as before. */}
-                  <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3.5">
-                    <span className="flex min-w-0 items-center gap-3.5 sm:flex-1">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink-750 text-ink-300">
-                        <Glyph name={a.id} size={21} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2">
-                          <span className="truncate text-sm font-semibold text-ink-100">
-                            {a.label}
+          {recent.length === 0 ? (
+            <EmptyState
+              icon="classes"
+              title="No workouts yet"
+              body="Your logged sessions show up here, newest first."
+              level={3}
+              action={<Chip href="/app/log">Log your first workout</Chip>}
+            />
+          ) : (
+            <List>
+              {recent.map((w) => {
+                const a = activityOf(w.activity);
+                return (
+                  <ListRow key={w.id} flush className="py-3.5">
+                    {/* Phones: the metrics drop to their own line (indented to
+                        the title) instead of sharing one row and truncating
+                        mid-number. Side-by-side from sm up, as before. */}
+                    <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3.5">
+                      <span className="flex min-w-0 items-center gap-3.5 sm:flex-1">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink-750 text-ink-300">
+                          <Glyph name={a.id} size={21} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-2">
+                            <span className="truncate text-sm font-semibold text-ink-100">
+                              {a.label}
+                            </span>
+                            {w.isPR && <Badge tone="volt">PR</Badge>}
                           </span>
-                          {w.isPR && <Badge tone="volt">PR</Badge>}
-                        </span>
-                        <span className="num block truncate text-[11px] text-ink-500">
-                          {/* One date token, not three: dayLabel is only
-                              clearer than the date for Today/Yesterday, the
-                              weekday is already inside w.date, and duration
-                              lives in w.summary for every workout kind —
-                              the old triple line always clipped here. */}
-                          {w.dayLabel === "Today" || w.dayLabel === "Yesterday"
-                            ? w.dayLabel
-                            : w.date}
+                          <span className="num block truncate text-[11px] text-ink-500">
+                            {/* One date token, not three: dayLabel is only
+                                clearer than the date for Today/Yesterday, the
+                                weekday is already inside w.date, and duration
+                                lives in w.summary for every workout kind —
+                                the old triple line always clipped here. */}
+                            {w.dayLabel === "Today" || w.dayLabel === "Yesterday"
+                              ? w.dayLabel
+                              : w.date}
+                          </span>
                         </span>
                       </span>
+                      {/* Let CSS truncate rather than slicing mid-number — the
+                          desktop column is narrower now that history sits beside
+                          records. */}
+                      <span className="num truncate pl-[58px] text-xs font-semibold text-ink-300 sm:min-w-0 sm:flex-1 sm:pl-0 sm:text-right">
+                        {w.summary}
+                      </span>
                     </span>
-                    {/* Let CSS truncate rather than slicing mid-number — the
-                        desktop column is narrower now that history sits beside
-                        records. */}
-                    <span className="num truncate pl-[58px] text-xs font-semibold text-ink-300 sm:min-w-0 sm:flex-1 sm:pl-0 sm:text-right">
-                      {w.summary}
-                    </span>
-                  </span>
-                </ListRow>
-              );
-            })}
-          </List>
+                  </ListRow>
+                );
+              })}
+            </List>
+          )}
         </section>
       </div>
 

@@ -27,7 +27,7 @@ export default function Goals() {
       step={3}
       back="/onboarding/location"
       title="What are you working towards?"
-      subtitle="Pick everything that applies. We use this to match communities and partners — not to sell you anything."
+      subtitle="Pick everything that applies. We use this to match you with communities — not to sell you anything."
       ctaLabel="Continue"
       nextHref="/onboarding/activities"
       onNext={commit}
@@ -49,6 +49,7 @@ export default function Goals() {
             <ListRow
               key={g.id}
               layout="block"
+              selected={active}
               className={cn("py-3.5", active && "bg-volt-400/[0.12]")}
               onClick={() => toggle(g.id)}
             >

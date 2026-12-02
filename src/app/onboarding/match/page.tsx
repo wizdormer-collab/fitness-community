@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FieldLabel, OnboardingShell } from "@/components/onboarding-shell";
 import { Avatar, AvatarStack } from "@/components/ui/avatar";
-import { Button, Chip } from "@/components/ui/controls";
+import { Chip } from "@/components/ui/controls";
 import { Badge, List, ListRow } from "@/components/ui/card";
 import { Glyph, GlyphTile } from "@/components/ui/glyph";
 import { StreakFlame } from "@/components/ui/metrics";
@@ -27,7 +27,7 @@ function score(c: Community, profile: ReturnType<typeof usePrototype>["profile"]
 
 export default function Match() {
   const router = useRouter();
-  const { profile, setDraft, completeOnboarding, isCommunityJoined, toggleCommunity } =
+  const { profile, completeOnboarding, isCommunityJoined, toggleCommunity } =
     usePrototype();
 
   // Joining here persists via the same store the dashboard reads from,
@@ -70,14 +70,8 @@ export default function Match() {
   };
 
   const finish = () => {
-    setDraft({
-      area: profile.area,
-      goals: profile.goals,
-      activities: profile.activities,
-      fitnessLevel: profile.fitnessLevel,
-      preferredDays: profile.preferredDays,
-      preferredSlots: profile.preferredSlots,
-    });
+    // The steps have already written their answers through setDraft; this
+    // only records that setup is complete.
     completeOnboarding();
     router.push("/app");
   };
@@ -88,7 +82,7 @@ export default function Match() {
       back="/onboarding/level"
       title="We found your people"
       subtitle="Based on your area, activity, goal and level. Join one to start — you can leave anything later."
-      ctaLabel={joined.length ? `Enter the app` : "Skip for now"}
+      ctaLabel={joined.length ? `Enter the app` : "Finish setup"}
       onNext={finish}
       note="You can discover and join more communities any time from Discover."
     >
@@ -145,8 +139,9 @@ export default function Match() {
                     <button
                       type="button"
                       onClick={() => toggle(c.id)}
+                      aria-pressed={active}
                       className={cn(
-                        "rounded-lg px-4 py-2 text-xs font-bold transition active:scale-95",
+                        "min-h-11 rounded-lg px-4 py-2.5 text-xs font-bold transition active:scale-95",
                         active
                           ? "border border-ink-600 bg-ink-750 text-ink-200"
                           : "bg-volt-400 text-onvolt hover:bg-volt-500",
@@ -174,15 +169,16 @@ export default function Match() {
                     {u.name}
                   </span>
                   <span className="num block truncate text-[11px] text-ink-400">
-                    {areaLabel(u.area)} · {u.fitnessLevel} ·{" "}
+                    {/* area and level are always shown above; the trailing
+                        clause only adds what the pair doesn't already say —
+                        it used to claim "similar level" whenever the
+                        activities didn't overlap, even across levels. */}
+                    {areaLabel(u.area)} · {u.fitnessLevel}
                     {shared > 0
-                      ? `${shared} shared ${shared === 1 ? "activity" : "activities"}`
-                      : "compatible schedule"}
+                      ? ` · ${shared} shared ${shared === 1 ? "activity" : "activities"}`
+                      : ""}
                   </span>
                 </span>
-                <Chip size="sm" onClick={() => undefined}>
-                  View
-                </Chip>
               </span>
             </ListRow>
           ))}
@@ -203,10 +199,6 @@ export default function Match() {
         </div>
         <StreakFlame days={0} size="sm" />
       </div>
-
-      <Button variant="ghost" full onClick={finish} className="mt-4">
-        Add a training partner later
-      </Button>
     </OnboardingShell>
   );
 }

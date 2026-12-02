@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Chip, SegmentedControl, Tag, Toggle } from "@/components/ui/controls";
+import { Button, Chip, SegmentedControl, Toggle } from "@/components/ui/controls";
 import { List, ListRow, SectionHeader } from "@/components/ui/card";
 import { ScreenHeader } from "@/components/ui/header";
 import { usePrototype } from "@/lib/prototype-state";
@@ -167,6 +167,28 @@ export default function LogWorkout() {
     .map((id) => WEARABLES.find((w) => w.id === id)?.label)
     .filter(Boolean) as string[];
 
+  // Real export: download everything this prototype has recorded for the
+  // current profile as JSON. The old control was a Tag that did nothing.
+  const exportData = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      profile,
+      workouts: state.extraWorkouts,
+      joinedSessions: state.joinedSessions,
+      connectedWearables: state.connectedWearables,
+      communities: state.joinedCommunities,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "show-up-data.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (saved) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center text-center animate-pop">
@@ -242,31 +264,44 @@ export default function LogWorkout() {
                     value={r.exercise}
                     onChange={(e) => updateRow(r.id, { exercise: e.target.value })}
                     placeholder="Exercise name"
+                    aria-label="Exercise name"
                     className="min-w-0 flex-1 rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-sm font-semibold text-ink-100 outline-none placeholder:font-normal placeholder:text-ink-600 focus:border-volt-400"
                   />
                   {rowBeatsRecord.get(r.id) && (
                     // Volt-on-dark pill, not <Badge>: the tone badges are
                     // tuned for the cream surfaces and this row sits on the
                     // dark Log card. It appears the moment the weight beats
-                    // this exercise's recorded best.
-                    <span
-                      title="Beats your recorded best for this exercise"
-                      className="inline-flex shrink-0 items-center self-center rounded-full bg-volt-400 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-onvolt"
-                    >
-                      PR
-                    </span>
+                    // this exercise's recorded best. The explanation sits
+                    // outside the pill so the pill stays a leaf "PR" (the
+                    // verify suite counts leaf spans) while a screen reader
+                    // still hears what it means.
+                    <>
+                      <span className="sr-only">
+                        Beats your recorded best for this exercise:{" "}
+                      </span>
+                      <span
+                        title="Beats your recorded best for this exercise"
+                        className="inline-flex shrink-0 items-center self-center rounded-full bg-volt-400 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-onvolt"
+                      >
+                        PR
+                      </span>
+                    </>
                   )}
                   <button
                     type="button"
                     onClick={() => removeRow(r.id)}
-                    aria-label="Remove exercise"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink-700 text-ink-500 transition hover:border-bad-500/50 hover:text-bad-400"
+                    aria-label={`Remove ${r.exercise.trim() || "exercise"}`}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ink-700 text-ink-500 transition hover:border-bad-500/50 hover:text-bad-400"
                   >
                     ✕
                   </button>
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-2 lg:max-w-[520px]">
+                {/* One field per row on phones — three columns at 390px left
+                    the number input ~26px wide, which is unusable. sm+ (640px,
+                    where the column is finally wide enough) returns to the
+                    compact 3-up grid. */}
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:max-w-[520px]">
                   {(
                     [
                       { key: "sets", label: "Sets", step: 1, min: 1 },
@@ -274,11 +309,18 @@ export default function LogWorkout() {
                       { key: "weightKg", label: "Weight (kg)", step: 2.5, min: 0 },
                     ] as const
                   ).map((f) => (
-                    <label key={f.key} className="block">
-                      <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-500">
+                    <label
+                      key={f.key}
+                      className="flex items-center justify-between gap-3 sm:block"
+                    >
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-ink-500 sm:mb-1 sm:block">
                         {f.label}
                       </span>
-                      <span className="flex items-center rounded-lg border border-ink-700 bg-ink-850">
+                      <span className="flex min-w-0 flex-1 items-center rounded-lg border border-ink-700 bg-ink-850 sm:w-full sm:flex-none">
+                        {/* w-11/min-h-11 (44px): the tap-target floor the
+                            shared controls already hold — 40×36 undershot
+                            it, and the number input shrinks (min-w-0) so
+                            the 3-up grid still fits at sm. */}
                         <button
                           type="button"
                           aria-label={`Decrease ${f.label}`}
@@ -287,12 +329,13 @@ export default function LogWorkout() {
                               [f.key]: Math.max(f.min, r[f.key] - f.step),
                             } as Partial<SetRow>)
                           }
-                          className="h-9 w-8 shrink-0 text-ink-400 transition hover:text-ink-100"
+                          className="min-h-11 w-11 shrink-0 text-ink-400 transition hover:text-ink-100"
                         >
                           −
                         </button>
                         <input
                           type="number"
+                          aria-label={f.label}
                           value={r[f.key]}
                           onChange={(e) =>
                             updateRow(r.id, {
@@ -307,7 +350,7 @@ export default function LogWorkout() {
                           onClick={() =>
                             updateRow(r.id, { [f.key]: r[f.key] + f.step } as Partial<SetRow>)
                           }
-                          className="h-9 w-8 shrink-0 text-ink-400 transition hover:text-ink-100"
+                          className="min-h-11 w-11 shrink-0 text-ink-400 transition hover:text-ink-100"
                         >
                           +
                         </button>
@@ -352,7 +395,12 @@ export default function LogWorkout() {
               <span className="block text-[11px] font-bold uppercase tracking-wider text-ink-500">
                 Average pace
               </span>
-              <span className="num mt-1 block font-display text-2xl font-bold text-volt-700">
+              {/* Live region: distance/duration steppers change this value in
+                  place with no other announcement. */}
+              <span
+                role="status"
+                className="num mt-1 block font-display text-2xl font-bold text-volt-700"
+              >
                 {pace(durationMin, distanceKm)}
               </span>
             </ListRow>
@@ -445,7 +493,13 @@ export default function LogWorkout() {
               ? `${connectedWearables.length} ${connectedWearables.length === 1 ? "wearable" : "wearables"} connected`
               : "Connect a wearable"}
           </Chip>
-          <Tag>Export data</Tag>
+          <button
+            type="button"
+            onClick={exportData}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-ink-700 bg-ink-800 px-3 py-2 text-xs font-medium text-ink-200 transition hover:border-ink-600 hover:text-ink-100 active:scale-[0.97]"
+          >
+            Export data
+          </button>
         </div>
       </div>
     </div>
@@ -473,26 +527,29 @@ function Stepper({
         {label}
         <span className="num ml-1.5 text-xs text-ink-500">{unit}</span>
       </span>
-      <span className="flex items-center gap-1">
+      <span className="flex items-center gap-1.5">
+        {/* w-11/min-h-11 (44px): the tap-target floor the shared controls
+            already hold — these raw buttons were 40×40, just under it. */}
         <button
           type="button"
           aria-label={`Decrease ${label}`}
           onClick={() => onChange(Math.max(min, value - step))}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink-700 bg-ink-850 text-ink-300 transition hover:border-ink-500"
+          className="flex min-h-11 w-11 items-center justify-center rounded-lg border border-ink-700 bg-ink-850 text-ink-300 transition hover:border-ink-500"
         >
           −
         </button>
         <input
           type="number"
+          aria-label={`${label} (${unit})`}
           value={value}
           onChange={(e) => onChange(Math.max(min, Number(e.target.value) || min))}
-          className="num w-16 rounded-lg border border-ink-700 bg-ink-850 py-2 text-center text-sm font-bold text-ink-50 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+          className="num w-16 rounded-lg border border-ink-700 bg-ink-850 px-1 py-2.5 text-center text-sm font-bold text-ink-50 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
         />
         <button
           type="button"
           aria-label={`Increase ${label}`}
           onClick={() => onChange(value + step)}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink-700 bg-ink-850 text-ink-300 transition hover:border-ink-500"
+          className="flex min-h-11 w-11 items-center justify-center rounded-lg border border-ink-700 bg-ink-850 text-ink-300 transition hover:border-ink-500"
         >
           +
         </button>

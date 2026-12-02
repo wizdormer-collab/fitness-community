@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AvatarStack } from "@/components/ui/avatar";
 import { Badge, Card, SectionHeader } from "@/components/ui/card";
 import { Chip } from "@/components/ui/controls";
+import { EmptyState } from "@/components/ui/state";
 import { ScreenHeader } from "@/components/ui/header";
 import { PostCard } from "@/components/post-card";
 import { cn } from "@/lib/cn";
@@ -32,8 +33,13 @@ export default function CommunityFeed() {
         : COMMUNITIES;
 
   const scopedIds = scoped.map((c) => c.id);
-  const posts = POSTS.filter(
-    (p) => !p.communityId || scopedIds.includes(p.communityId),
+  // Posts with no communityId (p-1, p-5) belong to the global feed only.
+  // Letting them pass every filter meant picking a community — or "My
+  // communities" — still showed unrelated posts, the post-count hint read
+  // high, and the scoped empty state below was unreachable.
+  const isGlobal = scope === "feed" && !activeId;
+  const posts = POSTS.filter((p) =>
+    p.communityId ? scopedIds.includes(p.communityId) : isGlobal,
   );
 
   return (
@@ -62,8 +68,9 @@ export default function CommunityFeed() {
             key={s.id}
             type="button"
             onClick={() => setScope(s.id)}
+            aria-pressed={scope === s.id}
             className={cn(
-              "flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition",
+              "flex-1 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold transition",
               scope === s.id
                 ? "bg-volt-400 text-onvolt"
                 : "text-ink-300 hover:text-ink-100",
@@ -86,6 +93,8 @@ export default function CommunityFeed() {
               setActiveId(null);
               setScope("feed");
             }}
+            aria-pressed={!activeId && scope === "feed"}
+            aria-label="All communities"
             className={cn(
               "flex w-20 shrink-0 flex-col items-center gap-1.5 rounded-2xl px-2 py-2.5 transition",
               !activeId && scope === "feed"
@@ -114,6 +123,10 @@ export default function CommunityFeed() {
                 setActiveId(c.id);
                 setScope("feed");
               }}
+              aria-pressed={activeId === c.id}
+              aria-label={
+                isCommunityJoined(c.id) ? `${c.name}, joined` : c.name
+              }
               className={cn(
                 "flex w-20 shrink-0 flex-col items-center gap-1.5 rounded-2xl px-2 py-2.5 transition",
                 activeId === c.id
@@ -152,11 +165,24 @@ export default function CommunityFeed() {
         hint={`${posts.length} post${posts.length === 1 ? "" : "s"}`}
       />
 
-      <div className="space-y-4">
-        {posts.map((p) => (
-          <PostCard key={p.id} post={p} />
-        ))}
-      </div>
+      {posts.length === 0 ? (
+        <EmptyState
+          icon="chat"
+          title="No posts here yet"
+          body={
+            scope === "mine"
+              ? "Your communities haven't posted yet. Sessions and wins they share will land here."
+              : "This group's feed is empty for now — check back after their next session."
+          }
+          action={<Chip href="/app/discover">Find more communities</Chip>}
+        />
+      ) : (
+        <div className="space-y-4">
+          {posts.map((p) => (
+            <PostCard key={p.id} post={p} />
+          ))}
+        </div>
+      )}
 
       <div className="mt-7 border-l-2 border-volt-600 pl-4">
         <p className="text-[13px] leading-relaxed text-ink-500">

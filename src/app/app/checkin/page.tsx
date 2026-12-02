@@ -102,7 +102,7 @@ export default function CheckIn() {
         <div className="relative">
           <QRFrame scanning={phase === "scanning"} size={210} />
           {phase === "scanning" && (
-            <span className="absolute inset-0 flex items-center justify-center">
+            <span className="absolute inset-0 flex items-center justify-center" role="status">
               <span className="rounded-lg bg-scrim/85 px-3 py-1.5 text-xs font-semibold text-volt-400">
                 Scanning…
               </span>
@@ -111,7 +111,7 @@ export default function CheckIn() {
         </div>
 
         {done ? (
-          <div className="w-full text-center animate-pop">
+          <div className="w-full text-center animate-pop" role="status">
             <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-ok-500/15 text-ok-600 ring-1 ring-ok-500/30">
               <Glyph name="check" size={28} strokeWidth={2.4} />
             </span>
@@ -146,6 +146,10 @@ export default function CheckIn() {
               value={manual}
               onChange={(e) => setManual(e.target.value.toUpperCase())}
               placeholder="e.g. LEK-4471"
+              aria-label="Venue code"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && manual.trim().length >= 4) manualCheckIn();
+              }}
               className="num min-w-0 flex-1 rounded-xl border border-ink-600 bg-white px-4 py-3 text-sm tracking-wider text-ink-100 outline-none placeholder:tracking-normal placeholder:text-ink-500 focus:border-volt-600"
             />
             <Button onClick={manualCheckIn} disabled={manual.trim().length < 4}>
@@ -169,10 +173,12 @@ export default function CheckIn() {
                 <span className="flex items-center gap-3.5">
                   <GlyphTile name={v.icon} size="md" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-ink-100">
+                    {/* Both lines wrap — a long venue name or method was being
+                        clipped instead of taking a second line. */}
+                    <span className="block text-sm font-semibold text-ink-100">
                       {v.name}
                     </span>
-                    <span className="num block truncate text-[12px] text-ink-500">
+                    <span className="num block text-[12px] text-ink-500">
                       {v.code} · {v.method}
                     </span>
                   </span>

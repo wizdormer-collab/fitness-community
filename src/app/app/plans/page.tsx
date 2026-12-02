@@ -49,14 +49,14 @@ export default function Plans() {
     ids.map((id) => list.find((x) => x.id === id)?.label).filter(Boolean).join(", ");
 
   const setup: { k: string; v: string }[] = [
-    { k: "Training days", v: dayLabel(preferredDays, WEEKDAYS) || "Not set yet" },
+    { k: "Training days", v: dayLabel(preferredDays, WEEKDAYS) || "Not set in setup" },
     {
       k: "Preferred time",
-      v: dayLabel(preferredSlots, TIME_SLOTS) || "Not set yet",
+      v: dayLabel(preferredSlots, TIME_SLOTS) || "Not set in setup",
     },
     {
       k: "Activities",
-      v: profile.activities.map(activityLabel).join(", ") || "Not set yet",
+      v: profile.activities.map(activityLabel).join(", ") || "Not set in setup",
     },
     { k: "Area", v: `${areaLabel(profile.area)} · Lagos` },
   ];
@@ -127,7 +127,7 @@ export default function Plans() {
                           <li key={s.id}>
                             <Link
                               href={`/app/sessions/${s.id}`}
-                              className="block rounded-lg px-1 -mx-1 py-0.5 text-[13px] leading-snug transition hover:bg-ink-750"
+                              className="-mx-2 flex min-h-11 items-center rounded-lg px-2 py-1 text-[13px] leading-snug transition hover:bg-ink-750"
                             >
                               <span className="font-semibold text-volt-700">
                                 {s.title}
@@ -172,8 +172,9 @@ export default function Plans() {
           ))}
         </List>
         <p className="mt-3 text-[13px] leading-relaxed text-ink-500">
-          Change any of this in your profile and the week redraws — there is no
-          fixed programme behind this screen.
+          These answers come from setup and redraw the week the moment you
+          change them — Profile holds the &quot;Re-do setup&quot; link. There is
+          no fixed programme behind this screen.
         </p>
       </Band>
 

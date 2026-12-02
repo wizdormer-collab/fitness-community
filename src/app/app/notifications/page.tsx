@@ -17,6 +17,7 @@ type Filter = "all" | "unread" | NotificationKind;
 export default function Notifications() {
   const { isNotificationRead, markAllNotificationsRead } = usePrototype();
   const [filter, setFilter] = useState<Filter>("all");
+  const [justMarked, setJustMarked] = useState(false);
 
   const withRead = useMemo(
     () =>
@@ -50,14 +51,23 @@ export default function Notifications() {
           unreadCount > 0 ? (
             <button
               type="button"
-              onClick={markAllNotificationsRead}
-              className="rounded-lg border border-ink-600 px-2.5 py-1.5 text-[11px] font-semibold text-ink-200 transition hover:border-volt-400 hover:text-volt-700"
+              onClick={() => {
+                markAllNotificationsRead();
+                setJustMarked(true);
+              }}
+              className="inline-flex min-h-11 items-center rounded-lg border border-ink-600 px-2.5 py-1.5 text-[11px] font-semibold text-ink-200 transition hover:border-volt-400 hover:text-volt-700"
             >
               Mark all read
             </button>
           ) : undefined
         }
       />
+
+      {/* The button above removes itself once everything is read, so without
+          this the result of tapping it was never announced. */}
+      <p role="status" className="sr-only">
+        {justMarked ? "All notifications marked as read." : ""}
+      </p>
 
       <SegmentedControl<Filter>
         className="mb-5"

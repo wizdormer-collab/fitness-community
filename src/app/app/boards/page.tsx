@@ -66,6 +66,8 @@ export default function Boards() {
                 icon="flag"
                 title="No active challenges"
                 body="Join one below and your workouts start counting toward a shared goal."
+                level={3}
+                action={<Chip href="#open-challenges">Browse open challenges</Chip>}
               />
             ) : (
               <div className="space-y-3">
@@ -82,51 +84,60 @@ export default function Boards() {
             )}
           </section>
 
-          <Band label="Open to join" hint="Community-hosted">
-            {openList.length === 0 ? (
-              <EmptyState
-                icon="check"
-                title="You're in everything"
-                body="Every open challenge on the platform is already on your board."
-              />
-            ) : (
-              <List>
-                {openList.map((c) => (
-                  <ListRow key={c.id} className="py-4">
-                    <span className="flex items-start gap-3.5">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink-750 text-ink-300">
-                        <Glyph name={METRIC_ICON[c.metric]} size={21} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-start justify-between gap-2">
-                          <span className="truncate text-sm font-bold text-ink-50">
-                            {c.title}
+          {/* Anchor target for the "Browse open challenges" action above —
+              the join list is the next step, so link to it rather than
+              inventing a destination this screen doesn't have. */}
+          <div id="open-challenges">
+            <Band label="Open to join" hint="Community-hosted">
+              {openList.length === 0 ? (
+                <EmptyState
+                  icon="check"
+                  title="You're in everything"
+                  body="Every open challenge on the platform is already on your board."
+                  level={3}
+                  action={
+                    <Chip onClick={() => setTab("board")}>View leaderboard</Chip>
+                  }
+                />
+              ) : (
+                <List>
+                  {openList.map((c) => (
+                    <ListRow key={c.id} className="py-4">
+                      <span className="flex items-start gap-3.5">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink-750 text-ink-300">
+                          <Glyph name={METRIC_ICON[c.metric]} size={21} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-start justify-between gap-2">
+                            <span className="truncate text-sm font-bold text-ink-50">
+                              {c.title}
+                            </span>
+                            <Badge tone="warn">{c.endsIn}</Badge>
                           </span>
-                          <Badge tone="warn">{c.endsIn}</Badge>
-                        </span>
-                        <span className="mt-1 block text-xs text-ink-400">
-                          {c.goal} · hosted by {c.hostName}
-                        </span>
-                        <span className="num mt-1 block text-[11px] text-ink-500">
-                          {grouped(c.participants)} participants
-                        </span>
-                        <span className="mt-2.5 flex">
-                          <Button
-                            size="sm"
-                            onClick={() =>
-                              setJoined((s) => ({ ...s, [c.id]: true }))
-                            }
-                          >
-                            Join challenge
-                          </Button>
+                          <span className="mt-1 block text-xs text-ink-400">
+                            {c.goal} · hosted by {c.hostName}
+                          </span>
+                          <span className="num mt-1 block text-[11px] text-ink-500">
+                            {grouped(c.participants)} participants
+                          </span>
+                          <span className="mt-2.5 flex">
+                            <Button
+                              size="sm"
+                              onClick={() =>
+                                setJoined((s) => ({ ...s, [c.id]: true }))
+                              }
+                            >
+                              Join challenge
+                            </Button>
+                          </span>
                         </span>
                       </span>
-                    </span>
-                  </ListRow>
-                ))}
-              </List>
-            )}
-          </Band>
+                    </ListRow>
+                  ))}
+                </List>
+              )}
+            </Band>
+          </div>
         </>
       ) : (
         <>
@@ -164,7 +175,9 @@ export default function Boards() {
                             </span>
                           )}
                         </span>
-                        <span className="block truncate text-[11px] text-ink-500">
+                        {/* Wrap, don't truncate: "area · level" is the only
+                            row context and clipping it hid the level. */}
+                        <span className="block text-[11px] leading-snug text-ink-500">
                           {u.area.replace("-", " ")} · {u.fitnessLevel}
                         </span>
                       </span>
@@ -182,67 +195,88 @@ export default function Boards() {
             </p>
           </section>
 
+          {/* `mine` used to map with no empty branch: leaving every challenge
+              left an h2 over blank space here on the Leaderboard tab. */}
           <Band label="Challenge standings">
-            <div className="space-y-3">
-              {mine.map((c) => (
-                <div key={c.id} className="py-1">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-volt-400/20 text-volt-700">
-                      <Glyph name={METRIC_ICON[c.metric]} size={21} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-bold text-ink-50">
-                        {c.title}
+            {mine.length === 0 ? (
+              <EmptyState
+                icon="flag"
+                title="No standings yet"
+                body="Join a challenge and your rank against the field shows up here."
+                level={3}
+                action={
+                  <Chip onClick={() => setTab("challenges")}>Join a challenge</Chip>
+                }
+              />
+            ) : (
+              <div className="space-y-3">
+                {mine.map((c) => (
+                  <div key={c.id} className="py-1">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-volt-400/20 text-volt-700">
+                        <Glyph name={METRIC_ICON[c.metric]} size={21} />
                       </span>
-                      <span className="num block text-[11px] text-ink-500">
-                        You&apos;re #{grouped(c.you.rank)} of {grouped(c.participants)}
-                      </span>
-                    </span>
-                    <Badge tone={c.you.pct >= 70 ? "ok" : "volt"}>
-                      {c.you.pct}%
-                    </Badge>
-                  </div>
-                  <ProgressBar
-                    className="mt-3"
-                    value={c.you.value}
-                    max={c.target}
-                    showLabel
-                  />
-                  <List className="mt-3.5">
-                    {c.leaderboard.map((row) => (
-                      <ListRow
-                        key={`${c.id}-lb-${row.rank}`}
-                        className={cn(
-                          "px-2",
-                          row.you && "bg-volt-400/[0.08] ring-1 ring-inset ring-volt-400/30",
-                        )}
-                      >
-                        <span className="flex items-center gap-3">
-                          <span className="num w-7 text-center text-xs font-bold text-ink-500">
-                            {grouped(row.rank)}
-                          </span>
-                          <Avatar
-                            initials={row.name
-                              .split(" ")
-                              .map((p) => p[0])
-                              .join("")
-                              .slice(0, 2)}
-                            tone={row.tone}
-                            size="sm"
-                          />
-                          <span className="min-w-0 flex-1 truncate text-sm text-ink-200">
-                            {row.name}
-                          </span>
-                          <span className="num text-xs font-bold text-ink-300">
-                            {fmt(c, row.value)}
-                          </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-bold text-ink-50">
+                          {c.title}
                         </span>
-                      </ListRow>
-                    ))}
-                  </List>
-                </div>
-              ))}
-            </div>
+                        <span className="num block text-[11px] text-ink-500">
+                          You&apos;re #{grouped(c.you.rank)} of {grouped(c.participants)}
+                        </span>
+                      </span>
+                      <Badge tone={c.you.pct >= 70 ? "ok" : "volt"}>
+                        {c.you.pct}%
+                      </Badge>
+                    </div>
+                    <ProgressBar
+                      className="mt-3"
+                      value={c.you.value}
+                      max={c.target}
+                      showLabel
+                    />
+                    <List className="mt-3.5">
+                      {c.leaderboard.map((row) => (
+                        <ListRow
+                          key={`${c.id}-lb-${row.rank}`}
+                          className={cn(
+                            "px-2",
+                            row.you && "bg-volt-400/[0.08] ring-1 ring-inset ring-volt-400/30",
+                          )}
+                        >
+                          <span className="flex items-center gap-3">
+                            <span className="num w-7 text-center text-xs font-bold text-ink-500">
+                              {grouped(row.rank)}
+                            </span>
+                            <Avatar
+                              initials={row.name
+                                .split(" ")
+                                .map((p) => p[0])
+                                .join("")
+                                .slice(0, 2)}
+                              tone={row.tone}
+                              size="sm"
+                            />
+                            <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                              {row.you && (
+                                <span className="num shrink-0 rounded-md bg-volt-400 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-onvolt">
+                                  You
+                                </span>
+                              )}
+                              <span className="truncate text-sm text-ink-200">
+                                {row.name}
+                              </span>
+                            </span>
+                            <span className="num text-xs font-bold text-ink-300">
+                              {fmt(c, row.value)}
+                            </span>
+                          </span>
+                        </ListRow>
+                      ))}
+                    </List>
+                  </div>
+                ))}
+              </div>
+            )}
           </Band>
         </>
       )}
@@ -339,8 +373,17 @@ function ChallengeCard({
                     tone={row.tone}
                     size="sm"
                   />
-                  <span className="min-w-0 flex-1 truncate text-sm text-ink-200">
-                    {row.name}
+                  {/* "You" as text, not just the lime wash — the highlight
+                      was colour-only state for anyone who can't see it. */}
+                  <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                    {row.you && (
+                      <span className="num shrink-0 rounded-md bg-volt-400 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-onvolt">
+                        You
+                      </span>
+                    )}
+                    <span className="truncate text-sm text-ink-200">
+                      {row.name}
+                    </span>
                   </span>
                   <span className="num text-xs font-bold text-ink-300">
                     {fmt(c, row.value)}
@@ -353,9 +396,11 @@ function ChallengeCard({
             <Button size="sm" variant="secondary" onClick={onLeave}>
               Leave challenge
             </Button>
+            {/* min-h-11: a 13px inline link beside a 44px button was a ~20px
+                tap target. Sized to match its neighbour instead. */}
             <Link
               href="/app/progress"
-              className="text-xs font-semibold text-volt-700"
+              className="inline-flex min-h-11 items-center px-1 text-xs font-semibold text-volt-700"
             >
               See your log →
             </Link>

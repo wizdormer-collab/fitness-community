@@ -1,18 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { Button } from "@/components/ui/controls";
 import { Glyph, type GlyphName } from "@/components/ui/glyph";
 import { Photo } from "@/components/ui/photo";
+import { usePrototype } from "@/lib/prototype-state";
 
 const PROMISES: { icon: GlyphName; title: string; body: string }[] = [
   { icon: "communities", title: "Find your people", body: "Communities matched to your area, activity and level." },
-  { icon: "social", title: "Find a training partner", body: "Compatible by goal, schedule and frequency." },
+  { icon: "social", title: "Find a training partner", body: "Matched on area, shared activities and level." },
   { icon: "clock", title: "Show up", body: "Sessions, check-ins and reminders that keep you honest." },
   { icon: "target", title: "Get better", body: "Workouts, streaks and personal records in one place." },
 ];
 
 export default function Welcome() {
+  // A finished setup lands here again only by accident (bookmark, stale tab) —
+  // offer the way back in instead of forcing "Create your account" again.
+  const { state } = usePrototype();
+  const onboarded = state.onboarded;
   return (
     <div className="min-h-dvh w-full lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* Desktop hero rail — on phones the hero card below carries this. */}
@@ -49,12 +53,11 @@ export default function Welcome() {
               </span>
               Lagos
             </span>
-            <Link
-              href="/onboarding/signin"
-              className="text-xs font-semibold text-ink-300 transition hover:text-volt-700"
-            >
-              Sign in
-            </Link>
+            {/* No header CTA: the footer below carries the single action for
+                whichever state this is — "Back to the app" when setup is
+                done (this used to render it twice), "Get started" when it
+                isn't. The old "Sign in" here pointed at the create-account
+                step, which is no sign-in at all. */}
           </div>
 
           <main className="flex-1">
@@ -111,11 +114,15 @@ export default function Welcome() {
           </main>
 
           <footer className="pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-6 lg:pb-0 lg:pt-8">
-            <Link href="/onboarding/signin">
-              <Button full size="lg">
+            {onboarded ? (
+              <Button href="/app" full size="lg">
+                Back to the app
+              </Button>
+            ) : (
+              <Button href="/onboarding/signin" full size="lg">
                 Get started
               </Button>
-            </Link>
+            )}
             <p className="mt-3.5 text-center text-[11px] text-ink-600">
               Free while we&apos;re building. No card required.
             </p>

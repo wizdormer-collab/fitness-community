@@ -92,7 +92,7 @@ export default function Home() {
             <Link
               href="/app/notifications"
               aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-              className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-navy-line bg-navy-100 text-onnavy-dim transition hover:text-onnavy lg:hidden"
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-navy-line bg-navy-100 text-onnavy-dim transition hover:text-onnavy lg:hidden"
             >
               <Glyph name="bell" size={18} />
               {unread > 0 && (
@@ -139,15 +139,17 @@ export default function Home() {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-ink-700 pt-3">
               <StreakFlame days={state.streak} size="sm" />
               <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {/* min-h-11 + inline-flex: as bare text these links were ~19px
+                    tap targets; padding them to 44px keeps the pair inline. */}
                 <Link
                   href="/app/progress"
-                  className="text-[13px] font-semibold text-volt-700 transition hover:text-volt-800"
+                  className="inline-flex min-h-11 items-center text-[13px] font-semibold text-volt-700 transition hover:text-volt-800"
                 >
                   View progress
                 </Link>
                 <Link
                   href="/app/plans"
-                  className="text-[13px] font-semibold text-volt-700 transition hover:text-volt-800"
+                  className="inline-flex min-h-11 items-center text-[13px] font-semibold text-volt-700 transition hover:text-volt-800"
                 >
                   Weekly plan
                 </Link>

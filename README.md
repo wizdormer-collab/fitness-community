@@ -117,7 +117,8 @@ are derived and clamped: overshooting the target reads "Weekly goal met", never
 one ships a `.sr-only` text equivalent carrying those numbers.
 
 **Profile saves.** `setDraft()` in `prototype-state.tsx` is the one save path —
-the Profile edit sheet and all six onboarding screens write through it, so a
+the Profile edit sheet and all five onboarding steps that collect an answer
+write through it, so a
 name or home gym set on either side is the same value. The sheet validates
 before writing (name 2–40, home gym ≤60), then **reads the write back out of
 `localStorage`** and reports the observed result: "Profile saved", or a warning

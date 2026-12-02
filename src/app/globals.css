@@ -218,10 +218,15 @@ select {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Two-tone focus ring: volt-400 hugging the element (10.6:1 on navy) with a
+   navy halo outside it (16:1 on cream), so one rule reads on both surfaces —
+   volt-700 alone failed 3:1 on every navy panel. No border-radius here: this
+   rule used to square off every rounded card and input the moment it took
+   focus. */
 :focus-visible {
-  outline: 2px solid var(--color-volt-700);
-  outline-offset: 2px;
-  border-radius: 4px;
+  outline: 2px solid var(--color-volt-400);
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px var(--color-scrim);
 }
 
 /* ---- Utilities ---- */
@@ -303,5 +308,18 @@ select {
   select,
   textarea {
     font-size: 16px;
+  }
+}
+
+/* Respect the OS "reduce motion" setting — the shimmer skeletons, the pulse
+   ring, the scan line and the sheet slide all become instant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

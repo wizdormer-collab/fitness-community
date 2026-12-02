@@ -47,10 +47,14 @@ export function Chip({
   className?: string;
   disabled?: boolean;
 }) {
-  const interactive = onClick && !disabled;
+  const interactive = (onClick || href) && !disabled;
   const cls = cn(
     "inline-flex select-none items-center gap-1.5 rounded-xl border font-medium transition",
-    size === "md" ? "px-3.5 py-2.5 text-sm" : "px-3 py-1.5 text-xs",
+    // min-h-11 keeps both chip sizes at a 44px tap target on touch; padding
+    // alone gets sm to 32px and md to 40px, which was under the minimum.
+    size === "md"
+      ? "min-h-11 px-3.5 py-2.5 text-sm"
+      : "min-h-11 px-3 py-2 text-xs",
     selected
       ? "border-volt-400 bg-volt-400 text-onvolt shadow-[0_0_0_1px_rgba(184,243,74,0.45)]"
       : "border-ink-700 bg-ink-800 text-ink-200 hover:border-ink-600 hover:text-ink-100",
@@ -65,6 +69,12 @@ export function Chip({
         {children}
       </SmartLink>
     );
+  }
+
+  // No destination and no handler = display text. Rendering it as a focusable
+  // button promised an action that never came.
+  if (!onClick) {
+    return <span className={cls}>{children}</span>;
   }
 
   return (
@@ -122,7 +132,8 @@ export function SegmentedControl<T extends string>({
 }) {
   return (
     <div
-      role="tablist"
+      role="group"
+      aria-label={options.map((o) => o.label).join(" / ")}
       className={cn(
         "flex gap-1 rounded-xl border border-ink-700 bg-ink-850 p-1",
         className,
@@ -134,11 +145,10 @@ export function SegmentedControl<T extends string>({
           <button
             key={o.id}
             type="button"
-            role="tab"
-            aria-selected={active}
+            aria-pressed={active}
             onClick={() => onChange(o.id)}
             className={cn(
-              "flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition",
+              "flex-1 whitespace-nowrap rounded-lg px-2.5 py-2.5 text-[13px] font-semibold transition min-h-11 sm:px-3 sm:text-sm",
               active
                 ? "bg-volt-400 text-onvolt"
                 : "text-ink-300 hover:text-ink-100",
@@ -221,7 +231,7 @@ export function Button({
     danger: "border border-bad-500/40 bg-bad-500/10 text-bad-400",
   };
   const sizes = {
-    sm: "px-3.5 py-2 text-xs",
+    sm: "min-h-11 px-3.5 py-2.5 text-xs",
     md: "px-5 py-3 text-sm",
     lg: "px-6 py-4 text-[15px]",
   };
@@ -233,6 +243,15 @@ export function Button({
     className,
   );
   if (href) {
+    // A disabled control must not be a working link — fall back to a styled
+    // span so it leaves the tab order entirely.
+    if (disabled) {
+      return (
+        <span className={cn(cls, "cursor-not-allowed opacity-40")}>
+          {children}
+        </span>
+      );
+    }
     return (
       <SmartLink href={href} className={cls}>
         {children}

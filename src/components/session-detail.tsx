@@ -43,6 +43,7 @@ export function SessionDetail({ id }: { id: string }) {
           icon="search"
           title="Session not found"
           body="This session isn't on the schedule — it may have been reset with the prototype data."
+          level={1}
           action={<Button href="/app/sessions">Back to sessions</Button>}
         />
       </div>
@@ -212,7 +213,9 @@ export function SessionDetail({ id }: { id: string }) {
                 <p className="truncate text-sm font-bold text-ink-50">
                   {s.organizerName}
                 </p>
-                <p className="truncate text-[12px] text-ink-400">
+                {/* Wraps rather than truncates — "Verified organiser · <area>"
+                    was clipped in the narrow 320px rail. */}
+                <p className="text-[12px] text-ink-400">
                   Verified organiser · {areaLabel(s.area)}
                 </p>
               </div>
@@ -329,6 +332,7 @@ export function SessionDetail({ id }: { id: string }) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Message the group…"
+                  aria-label="Message the group"
                   className="min-w-0 flex-1 rounded-xl border border-ink-700 bg-ink-850 px-3.5 py-2.5 text-sm text-ink-100 outline-none placeholder:text-ink-600 focus:border-volt-400"
                 />
                 <Button type="submit" size="sm" disabled={!message.trim()}>

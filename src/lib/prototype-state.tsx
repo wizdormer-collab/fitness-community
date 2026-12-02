@@ -38,6 +38,9 @@ export const STORAGE_KEY = "fitproto.v1";
 
 export interface DraftProfile {
   name: string;
+  /** Step-2 phone/email. Optional: drafts saved before this field existed
+   *  simply carry none, and the sign-in step falls back to an empty value. */
+  contact?: string;
   area: LagosAreaId;
   goals: FitnessGoalId[];
   activities: ActivityId[];
@@ -90,6 +93,7 @@ const INITIAL: PersistedState = {
 
 const DEFAULT_PROFILE: DraftProfile = {
   name: ME.name,
+  contact: "",
   area: ME.area,
   goals: [...ME.goals],
   activities: [...ME.activities],
@@ -174,6 +178,18 @@ function setDraft(patch: Partial<DraftProfile>) {
 
 function completeOnboarding() {
   commit((s) => ({ ...s, onboarded: true }));
+}
+
+/**
+ * Read the flag outside React. The server always renders INITIAL (see
+ * getServerSnapshot), so the first snapshot after hydration still says
+ * onboarded:false for everyone — a redirect that chose its destination from
+ * that would bounce a finished user through /onboarding/welcome before the
+ * store swap sent them on to /app. Reading the store directly picks the
+ * right door in one hop.
+ */
+export function hasOnboarded(): boolean {
+  return current.onboarded;
 }
 
 function reset() {

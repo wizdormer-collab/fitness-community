@@ -57,7 +57,7 @@ def card_srcs(path):
     go(path, 3.0)
     return d.execute_script(
         """
-        return [...document.querySelectorAll("a[href^='/app/sessions/'] h4")]
+        return [...document.querySelectorAll("a[href^='/app/sessions/'] h3")]
           .map(h => ({
             title: h.innerText.trim(),
             href: h.closest('a').getAttribute('href'),

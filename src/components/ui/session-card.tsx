@@ -113,9 +113,9 @@ export function SessionCard({
         </p>
 
         <div className="mt-1 flex items-start justify-between gap-2">
-          <h4 className="min-w-0 font-display text-[15px] font-bold leading-tight text-ink-50">
+          <h3 className="min-w-0 font-display text-[15px] font-bold leading-tight text-ink-50">
             {s.title}
-          </h4>
+          </h3>
           {badge && <span className="shrink-0">{badge}</span>}
         </div>
 
@@ -124,7 +124,9 @@ export function SessionCard({
         </p>
         <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[13px] text-ink-400">
           <Glyph name="pin" size={13} strokeWidth={2} />
-          <span className="truncate">
+          {/* Wraps instead of truncating: venue · area · level was being cut
+              off mid-string on narrow rows with no way to read the rest. */}
+          <span className="min-w-0 leading-snug">
             {s.location} · {areaLabel(s.area)}
             {grid && ` · ${levelLabel(s.level)}`}
           </span>
@@ -140,7 +142,7 @@ export function SessionCard({
             className={cn(
               "num text-[11px]",
               grid
-                ? "truncate text-ink-500"
+                ? "text-right leading-snug text-ink-500"
                 : "font-semibold text-volt-700",
             )}
           >

@@ -63,7 +63,7 @@ def overflow(path, width):
 def count_cards(path):
     go(path)
     return d.execute_script(
-        "return document.querySelectorAll(\"a[href^='/app/sessions/'] h4\").length"
+        "return document.querySelectorAll(\"a[href^='/app/sessions/'] h3\").length"
     )
 
 
@@ -216,14 +216,14 @@ print("\n== E. host flow ==")
 d.set_window_size(1440, 900)
 go("/app/sessions")
 fresh = d.execute_script(
-    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h4\").length"
+    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h3\").length"
 )
 check("sessions fresh = 8 cards", fresh == 8, str(fresh))
 free = d.find_elements(By.XPATH, "//button[contains(., 'Free')]")
 d.execute_script("arguments[0].click();", free[0])
 time.sleep(0.6)
 free_count = d.execute_script(
-    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h4\").length"
+    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h3\").length"
 )
 check("sessions free filter = 4 (fresh)", free_count == 4, str(free_count))
 
@@ -264,11 +264,11 @@ check("detail has check-in link", d.find_elements(By.CSS_SELECTOR, "a[href^='/ap
 # Sessions list: 9 cards, hosted first
 go("/app/sessions")
 count = d.execute_script(
-    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h4\").length"
+    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h3\").length"
 )
 check("sessions = 9 cards after hosting", count == 9, str(count))
 first = d.execute_script(
-    "return document.querySelector(\"a[href^='/app/sessions/'] h4\").innerText"
+    "return document.querySelector(\"a[href^='/app/sessions/'] h3\").innerText"
 )
 check("hosted session listed first", "sunrise mobility" in first.lower(), first)
 
@@ -277,7 +277,7 @@ free = d.find_elements(By.XPATH, "//button[contains(., 'Free')]")
 d.execute_script("arguments[0].click();", free[0])
 time.sleep(0.6)
 free_count = d.execute_script(
-    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h4\").length"
+    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h3\").length"
 )
 check("sessions free filter = 5 after hosting", free_count == 5, str(free_count))
 
@@ -286,7 +286,7 @@ joined = d.find_elements(By.XPATH, "//button[contains(., 'Joined')]")
 d.execute_script("arguments[0].click();", joined[0])
 time.sleep(0.6)
 joined_count = d.execute_script(
-    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h4\").length"
+    "return document.querySelectorAll(\"a[href^='/app/sessions/'] h3\").length"
 )
 check("sessions joined filter = 3 after hosting", joined_count == 3, str(joined_count))
 

@@ -233,7 +233,9 @@ function ListingCard({ result }: { result: ListingResult }) {
                 </Badge>
               )}
             </span>
-            <span className="mt-0.5 block truncate text-[13px] text-ink-400">
+            {/* Wraps, not truncates — meta carries hours/price facts
+                ("Open till 10 PM · Day pass ₦4,500") that were clipped. */}
+            <span className="mt-0.5 block text-[13px] text-ink-400">
               {item.meta}
             </span>
           </span>
@@ -441,14 +443,16 @@ export default function Discover() {
             value={rawQuery}
             onChange={(e) => setRawQuery(e.target.value)}
             placeholder="Search sessions, gyms, communities, areas…"
-            className="h-14 w-full rounded-2xl border border-ink-700 bg-ink-800 pl-12 pr-12 text-[15px] text-ink-50 placeholder:text-ink-500 outline-none transition focus:border-volt-600"
+            className="h-14 w-full rounded-2xl border border-ink-700 bg-ink-800 pl-12 pr-14 text-[15px] text-ink-50 placeholder:text-ink-500 outline-none transition focus:border-volt-600"
           />
+          {/* 44px clear target (the old 28px ✕ missed the tap floor); it sits
+              at right-1.5 and the field's pr-14 keeps queries clear of it. */}
           {rawQuery && (
             <button
               type="button"
               onClick={clearSearch}
               aria-label="Clear search"
-              className="absolute right-3.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-500 transition hover:bg-ink-750 hover:text-ink-100"
+              className="absolute right-1.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink-500 transition hover:bg-ink-750 hover:text-ink-100"
             >
               <svg
                 width="14"
@@ -513,7 +517,7 @@ export default function Discover() {
               <button
                 type="button"
                 onClick={clearAll}
-                className="text-[11px] font-bold uppercase tracking-[0.1em] text-volt-700 transition hover:text-volt-800"
+                className="-my-2 inline-flex min-h-11 items-center rounded-lg px-2 text-[11px] font-bold uppercase tracking-[0.1em] text-volt-700 transition hover:text-volt-800"
               >
                 Clear filters
               </button>

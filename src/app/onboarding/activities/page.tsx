@@ -26,7 +26,7 @@ export default function Activities() {
       step={4}
       back="/onboarding/goals"
       title="What do you enjoy doing?"
-      subtitle="This decides which communities, sessions and events show up first."
+      subtitle="Shared activities are one of the things we match you on — communities and training partners alike."
       ctaLabel="Continue"
       nextHref="/onboarding/level"
       onNext={commit}

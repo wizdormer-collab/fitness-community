@@ -56,7 +56,7 @@ def cards(path=None):
     if path:
         go(path)
     return d.execute_script(
-        "return document.querySelectorAll(\"a[href^='/app/sessions/'] h4\").length"
+        "return document.querySelectorAll(\"a[href^='/app/sessions/'] h3\").length"
     )
 
 
@@ -109,9 +109,9 @@ time.sleep(0.6)
 check("sessions back to 8", cards() == 8, str(cards()))
 
 # open a session the user has NOT joined (3rd card = Sunday Yoga).
-# The header's host link also matches the href prefix, so anchor on the h4.
+# The header's host link also matches the href prefix, so anchor on the h3.
 d.execute_script(
-    "document.querySelectorAll(\"a[href^='/app/sessions/'] h4\")[2].closest('a').click();"
+    "document.querySelectorAll(\"a[href^='/app/sessions/'] h3\")[2].closest('a').click();"
 )
 time.sleep(3.0)
 check("session detail opens", "/app/sessions/" in d.current_url, d.current_url)
@@ -143,7 +143,7 @@ check("search returns results", "no matches for" not in body and "lekki" in body
 check(
     "search shows a session result",
     d.execute_script(
-        "return document.querySelectorAll(\"a[href^='/app/sessions/'] h4\").length"
+        "return document.querySelectorAll(\"a[href^='/app/sessions/'] h3\").length"
     )
     > 0,
 )
@@ -188,7 +188,7 @@ check("home photos all distinct", len(set(srcs)) == 7, str(srcs))
 check(
     "home has today's session card",
     d.execute_script(
-        "return document.querySelectorAll(\"a[href^='/app/sessions/'] h4\").length"
+        "return document.querySelectorAll(\"a[href^='/app/sessions/'] h3\").length"
     )
     >= 3,
 )

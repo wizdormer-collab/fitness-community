@@ -35,6 +35,7 @@ export default function TrainerProfile() {
           icon="trainers"
           title="Trainer not found"
           body="That trainer isn't on the board — they may have been removed from the prototype data."
+          level={1}
           action={<Button href="/app/discover">Back to Discover</Button>}
         />
       </div>
@@ -150,15 +151,18 @@ export default function TrainerProfile() {
           </p>
         ) : (
           <List>
+            {/* flush swaps px-4 out (className="px-0" would silently lose
+                to it in cn's join); the meta line wraps so "date · time ·
+                location" is never cut. */}
             {nearby.map((s) => (
-              <ListRow key={s.id} href={`/app/sessions/${s.id}`} chevron className="px-0 py-3.5">
+              <ListRow key={s.id} href={`/app/sessions/${s.id}`} chevron flush>
                 <span className="flex items-center gap-3.5">
                   <GlyphTile name={s.activity} size="md" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-ink-100">
                       {s.title}
                     </span>
-                    <span className="num block truncate text-[11px] text-ink-500">
+                    <span className="num block text-[11px] text-ink-500">
                       {s.dayLabel === "Today" ? "Today" : s.date} · {s.time} ·{" "}
                       {s.location}
                     </span>
