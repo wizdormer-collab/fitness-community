@@ -59,8 +59,12 @@ export function SectionHeader({
   action,
   className,
 }: SectionHeaderProps) {
+  // items-center, not items-end: the action is a 44px tap target, so
+  // bottom-aligning it floats its centred text ~14px above the overline.
+  // Centring keeps the action level with the label (and with the hint
+  // block when there is one) while the row keeps its full height.
   return (
-    <div className={cn("mb-3 flex items-end justify-between gap-3", className)}>
+    <div className={cn("mb-3 flex items-center justify-between gap-3", className)}>
       <div className="min-w-0">
         <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-400">
           {label}
